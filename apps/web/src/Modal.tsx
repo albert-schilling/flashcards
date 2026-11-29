@@ -9,11 +9,22 @@ export function Modal(props: { title: string; onClose: () => void; children: Rea
   const dialog = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    // Read here, not in render: a Modal that this one replaces has already returned focus by now.
+    const opener = document.activeElement as HTMLElement | null;
     dialog.current?.focus();
+    return () => opener?.focus();
   }, []);
 
   return (
-    <div className="modal-backdrop" role="presentation" onMouseDown={props.onClose}>
+    <div
+      className="modal-backdrop"
+      role="presentation"
+      onMouseDown={(event) => {
+        // Keeps the browser from moving focus to the body after the opener got it back.
+        event.preventDefault();
+        props.onClose();
+      }}
+    >
       <section
         ref={dialog}
         className="modal"
