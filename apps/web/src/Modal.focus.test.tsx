@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent, { type UserEvent } from "@testing-library/user-event";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { expect, it } from "vitest";
 import { Modal } from "./Modal";
 import { qa } from "./test/cards.fixtures";
@@ -56,6 +56,44 @@ it("Shift+Tab from the opened dialog visits Done, Name and Close, then Done agai
   const user = await openHarness();
 
   expect(await tabs(user, 4, true)).toEqual(["Done", "Name", "Close", "Done"]);
+});
+
+it.each<[string, ReactNode]>([
+  ["a textarea", <textarea aria-label="Last" />],
+  [
+    "a select",
+    <select aria-label="Last">
+      <option>One</option>
+    </select>,
+  ],
+  ["a link", <a href="#top">Last</a>],
+  ["an element with tabindex 0", <div role="group" tabIndex={0} aria-label="Last" />],
+])("Tab and Shift+Tab wrap when the Modal ends with %s", async (_, last) => {
+  const user = userEvent.setup();
+  render(
+    <Modal title="Delete all Cards?" onClose={() => {}}>
+      {last}
+    </Modal>,
+  );
+
+  expect(await tabs(user, 3)).toEqual(["Close", "Last", "Close"]);
+  expect(await tabs(user, 1, true)).toEqual(["Last"]);
+});
+
+it.each<[string, ReactNode]>([
+  ["input", <input aria-label="Later" disabled />],
+  ["select", <select aria-label="Later" disabled />],
+  ["textarea", <textarea aria-label="Later" disabled />],
+])("Tab wraps past a disabled %s at the end of the Modal", async (_, later) => {
+  const user = userEvent.setup();
+  render(
+    <Modal title="Delete all Cards?" onClose={() => {}}>
+      <button>Done</button>
+      {later}
+    </Modal>,
+  );
+
+  expect(await tabs(user, 3)).toEqual(["Close", "Done", "Close"]);
 });
 
 it.each<[string, (user: UserEvent) => Promise<void>]>([
