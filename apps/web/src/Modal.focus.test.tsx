@@ -6,8 +6,8 @@ import { Modal } from "./Modal";
 import { qa } from "./test/cards.fixtures";
 import { deleteAllButton, renderCardsPage, rowButton } from "./test/cards.page.helpers";
 
-/** An Open button, then a Modal it opens with an input Name, a Done button that closes it and a disabled Later button last. */
-function Opened() {
+/** Later is disabled and last, so Tab must wrap at Done, the last element it can focus. */
+function ModalWithOpener() {
   const [open, setOpen] = useState(false);
   return (
     <>
@@ -26,7 +26,7 @@ function Opened() {
 /** Renders the harness, opens its Modal with a click on Open and returns the user. */
 async function openHarness() {
   const user = userEvent.setup();
-  render(<Opened />);
+  render(<ModalWithOpener />);
   await user.click(screen.getByRole("button", { name: "Open" }));
   return user;
 }

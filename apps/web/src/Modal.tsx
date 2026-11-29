@@ -5,7 +5,7 @@ import { useText } from "./language.context";
 const focusable =
   "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])";
 
-/** Wraps Tab at the last focusable element and Shift+Tab at the first or at the dialog itself; the browser handles the rest. */
+/** Only the two ends need code; the browser moves focus between them. The dialog itself counts as the first end because it has focus when the Modal opens. */
 function trapTab(event: KeyboardEvent<HTMLElement>) {
   const items = [...event.currentTarget.querySelectorAll<HTMLElement>(focusable)];
   const first = items[0];
