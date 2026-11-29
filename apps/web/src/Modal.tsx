@@ -1,8 +1,27 @@
 import { X } from "lucide-react";
-import { useEffect, useId, useRef, type ReactNode } from "react";
+import { useEffect, useId, useRef, type KeyboardEvent, type ReactNode } from "react";
 import { useText } from "./language.context";
 
-/** Render it only while open. Close (X), Escape and a mouse-down on the backdrop call onClose; a mouse-down inside doesn't, so a drag that ends outside keeps it open. */
+const focusable =
+  "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])";
+
+/** Wraps Tab at the last focusable element and Shift+Tab at the first or at the dialog itself; the browser handles the rest. */
+function trapTab(event: KeyboardEvent<HTMLElement>) {
+  const items = [...event.currentTarget.querySelectorAll<HTMLElement>(focusable)];
+  const first = items[0];
+  const last = items[items.length - 1];
+  if (!first || !last) return;
+  const active = document.activeElement;
+  if (!event.shiftKey && active === last) {
+    event.preventDefault();
+    first.focus();
+  } else if (event.shiftKey && (active === first || active === event.currentTarget)) {
+    event.preventDefault();
+    last.focus();
+  }
+}
+
+/** Render it only while open. Close (X), Escape and a mouse-down on the backdrop call onClose; a mouse-down inside doesn't, so a drag that ends outside keeps it open. Tab and Shift+Tab wrap inside it. On unmount, focus returns to the element that had it when the Modal mounted. */
 export function Modal(props: { title: string; onClose: () => void; children: ReactNode }) {
   const text = useText();
   const titleId = useId();
@@ -33,7 +52,10 @@ export function Modal(props: { title: string; onClose: () => void; children: Rea
         aria-labelledby={titleId}
         tabIndex={-1}
         onMouseDown={(event) => event.stopPropagation()}
-        onKeyDown={(event) => event.key === "Escape" && props.onClose()}
+        onKeyDown={(event) => {
+          if (event.key === "Escape") props.onClose();
+          else if (event.key === "Tab") trapTab(event);
+        }}
       >
         <div className="modal-header">
           <h2 id={titleId}>{props.title}</h2>
