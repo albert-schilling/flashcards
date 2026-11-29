@@ -59,6 +59,7 @@ it("Shift+Tab from the opened dialog visits Done, Name and Close, then Done agai
 });
 
 it.each<[string, ReactNode]>([
+  ["an input", <input aria-label="Last" />],
   ["a textarea", <textarea aria-label="Last" />],
   [
     "a select",
@@ -81,10 +82,12 @@ it.each<[string, ReactNode]>([
 });
 
 it.each<[string, ReactNode]>([
-  ["input", <input aria-label="Later" disabled />],
-  ["select", <select aria-label="Later" disabled />],
-  ["textarea", <textarea aria-label="Later" disabled />],
-])("Tab wraps past a disabled %s at the end of the Modal", async (_, later) => {
+  ["a disabled input", <input aria-label="Later" disabled />],
+  ["a disabled select", <select aria-label="Later" disabled />],
+  ["a disabled textarea", <textarea aria-label="Later" disabled />],
+  ["a link without href", <a>Later</a>],
+  ["an element with tabindex -1", <div tabIndex={-1}>Later</div>],
+])("Tab wraps past %s at the end of the Modal", async (_, later) => {
   const user = userEvent.setup();
   render(
     <Modal title="Delete all Cards?" onClose={() => {}}>
