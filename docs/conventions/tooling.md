@@ -7,6 +7,8 @@
 - `pnpm format`: format the repository with oxfmt.
 - `pnpm exec nx run <project>:<target>`: run one target of one project.
 - Test count and names: `NX_WORKSPACE_ROOT_PATH=$PWD pnpm --filter @flashcards/web exec vitest run --reporter=json --outputFile=<file>`, then `jq .numTotalTests <file>` and `jq -r '[.testResults[].assertionResults[].title] | sort[]' <file>` (it sorts inside jq: the worktree guard refuses a shell pipe). Give `<file>` as an absolute path: vitest runs in `apps/web/` and writes a relative one there.
+- `node scripts/mutate.mjs <source> <replacements.json> <test file>`: applies each replacement alone, runs the test file with Vitest from its project, restores the source and lists the replacements no test catches; exit 0 when none survives, 1 when some do, 2 on an error. The JSON is an array of `{ "from", "to" }`, each `from` once in the source; keep it in the scratchpad. A `kill -9` leaves the source changed.
+- Tests of `scripts/`: `pnpm exec vitest run scripts/<file>` from the root; the root `vitest.config.mts` makes them the root project's `test`, so `validate` runs them. It runs only those: `pnpm exec vitest` at the root doesn't run the apps and libs. They aren't type-checked.
 - Moved-line count: `git -c color.diff.oldMoved=blue -c color.diff.newMoved=blue -c color.diff.oldMovedAlternative=blue -c color.diff.newMovedAlternative=blue diff origin/main... --color-moved=plain --color-moved-ws=allow-indentation-change --color=always --output=<file>`, then `grep -c $'^\e\\[34m[-+]' <file>`. Run them as two commands: the worktree guard refuses the pipe.
 
 ## The Stop hook
