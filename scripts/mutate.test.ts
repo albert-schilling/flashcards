@@ -112,6 +112,25 @@ it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
 );
 
 it.each([
+  ["returns", () => true],
+  [
+    "throws",
+    (text: string) => {
+      if (text !== ORIGINAL) throw new Error("run broke");
+      return true;
+    },
+  ],
+])("leaves no signal handler behind when it %s", async (_, passes) => {
+  const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
+  const before = signals.map((signal) => process.listenerCount(signal));
+  const { run } = recorder(passes);
+
+  await mutate({ source, replacements: [{ from: ", button", to: "" }], run }).catch(() => {});
+
+  expect(signals.map((signal) => process.listenerCount(signal))).toEqual(before);
+});
+
+it.each([
   ["occurs nowhere", "select"],
   ["occurs twice", ", "],
 ])("rejects before any run when a from %s, and leaves the source untouched", async (_, from) => {
