@@ -80,25 +80,21 @@ if (import.meta.main) {
     console.error("Usage: node scripts/mutate.mjs <source> <replacements.json> <test file>");
     process.exit(2);
   }
+  const absoluteTest = resolve(testFile);
   try {
     const replacements = JSON.parse(readFileSync(replacementsFile, "utf8"));
-    const absoluteTest = resolve(testFile);
-    const survivors = await mutate({
-      source,
-      replacements,
-      run: () => runTests(absoluteTest),
-    }).catch((error) => {
-      if (error.message === baselineFailure) {
-        const { cwd, args } = testCommand(absoluteTest);
-        error.message += `\nRun it by hand: (cd ${cwd} && NX_WORKSPACE_ROOT_PATH=${root} pnpm ${args.join(" ")})`;
-      }
-      throw error;
-    });
+    const survivors = await mutate({ source, replacements, run: () => runTests(absoluteTest) });
     for (const { from, to } of survivors) console.log(`survived: "${from}" -> "${to}"`);
     console.log(`${survivors.length} of ${replacements.length} replacements survived.`);
     process.exit(survivors.length === 0 ? 0 : 1);
   } catch (error) {
     console.error(error.message);
+    if (error.message === baselineFailure) {
+      const { cwd, args } = testCommand(absoluteTest);
+      console.error(
+        `Run it by hand: (cd ${cwd} && NX_WORKSPACE_ROOT_PATH=${root} pnpm ${args.join(" ")})`,
+      );
+    }
     process.exit(2);
   }
 }
