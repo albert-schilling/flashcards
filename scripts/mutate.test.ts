@@ -123,10 +123,13 @@ it.each([
 ])("leaves no signal handler behind when it %s", async (_, passes) => {
   const signals = ["SIGINT", "SIGTERM", "SIGHUP"] as const;
   const before = signals.map((signal) => process.listenerCount(signal));
-  const { run } = recorder(passes);
+  const { seen, run } = recorder(passes);
 
-  await mutate({ source, replacements: [{ from: ", button", to: "" }], run }).catch(() => {});
+  await mutate({ source, replacements: [{ from: ", button", to: "" }], run }).catch((error) =>
+    expect(error).toEqual(new Error("run broke")),
+  );
 
+  expect(seen).toHaveLength(2);
   expect(signals.map((signal) => process.listenerCount(signal))).toEqual(before);
 });
 
@@ -140,7 +143,7 @@ it.each([
     { from, to: "" },
   ];
 
-  await expect(mutate({ source, replacements, run })).rejects.toThrow();
+  await expect(mutate({ source, replacements, run })).rejects.toThrow("not once");
 
   expect(seen).toEqual([]);
   expect(readFileSync(source, "utf8")).toBe(ORIGINAL);
@@ -151,7 +154,7 @@ it("rejects before any replacement when the tests fail as they are", async () =>
 
   await expect(
     mutate({ source, replacements: [{ from: "a[href]", to: "a" }], run }),
-  ).rejects.toThrow();
+  ).rejects.toThrow("The tests fail without any replacement");
 
   expect(seen).toEqual([ORIGINAL]);
   expect(readFileSync(source, "utf8")).toBe(ORIGINAL);
