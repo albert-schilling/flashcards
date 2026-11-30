@@ -168,3 +168,7 @@ it.each([
   expect(resolve(command.cwd)).toBe(resolve(root, cwd));
   expect(command.args).toEqual(["exec", "vitest", "run", path]);
 });
+
+it("throws when no folder above the test file has a package.json", () => {
+  expect(() => testCommand(join(dir, "focusable.test.ts"))).toThrow("No package.json above");
+});

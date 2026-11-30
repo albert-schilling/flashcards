@@ -9,10 +9,13 @@ import { dirname, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
 
-/** `pnpm exec vitest run <file>` from the nearest folder above the test file with a package.json, so that project's Vitest config applies. */
+/** `pnpm exec vitest run <file>` from the nearest folder above the test file with a package.json, so that project's Vitest config applies; throws when there is none. */
 export function testCommand(testFile) {
   let cwd = dirname(testFile);
-  while (!existsSync(resolve(cwd, "package.json"))) cwd = dirname(cwd);
+  while (!existsSync(resolve(cwd, "package.json"))) {
+    if (dirname(cwd) === cwd) throw new Error(`No package.json above ${testFile}`);
+    cwd = dirname(cwd);
+  }
   return { cwd, args: ["exec", "vitest", "run", relative(cwd, testFile)] };
 }
 
