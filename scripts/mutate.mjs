@@ -59,7 +59,8 @@ export async function mutate({ source, replacements, run }) {
 function runTests(testFile) {
   const { cwd, args } = testCommand(testFile);
   return new Promise((done, fail) => {
-    const child = spawn("pnpm", args, {
+    // Through sh: the pnpm file here has no shebang, so spawning it directly fails with ENOEXEC.
+    const child = spawn("sh", ["-c", 'pnpm "$@"', "pnpm", ...args], {
       cwd,
       env: { ...process.env, NX_WORKSPACE_ROOT_PATH: root },
       stdio: "ignore",
