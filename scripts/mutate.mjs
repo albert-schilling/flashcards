@@ -8,6 +8,7 @@ import { constants } from "node:os";
 import { dirname, relative, resolve } from "node:path";
 
 const root = resolve(import.meta.dirname, "..");
+const baselineFailure = "The tests fail without any replacement";
 
 /** `pnpm exec vitest run <file>` from the nearest folder above the test file with a package.json, so that project's Vitest config applies; throws when there is none. */
 export function testCommand(testFile) {
@@ -32,7 +33,7 @@ export async function mutate({ source, replacements, run }) {
     const count = original.split(from).length - 1;
     if (count !== 1) throw new Error(`"${from}" occurs ${count} times in ${source}, not once`);
   }
-  if (!(await run())) throw new Error("The tests fail without any replacement");
+  if (!(await run())) throw new Error(baselineFailure);
 
   const handlers = ["SIGINT", "SIGTERM", "SIGHUP"].map((signal) => {
     const handler = () => {
@@ -87,8 +88,10 @@ if (import.meta.main) {
       replacements,
       run: () => runTests(absoluteTest),
     }).catch((error) => {
-      const { cwd, args } = testCommand(absoluteTest);
-      error.message += `\nRun it by hand: (cd ${cwd} && pnpm ${args.join(" ")})`;
+      if (error.message === baselineFailure) {
+        const { cwd, args } = testCommand(absoluteTest);
+        error.message += `\nRun it by hand: (cd ${cwd} && NX_WORKSPACE_ROOT_PATH=${root} pnpm ${args.join(" ")})`;
+      }
       throw error;
     });
     for (const { from, to } of survivors) console.log(`survived: "${from}" -> "${to}"`);
