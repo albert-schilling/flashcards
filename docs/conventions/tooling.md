@@ -27,7 +27,7 @@ At the end of every agent turn, the Stop hook runs `validate` from `.agents/fact
 - pnpm blocks dependency build scripts: allow one in `allowBuilds` in `pnpm-workspace.yaml`.
 - `oxlint` exits 1 when it finds no files, so `lint` passes `--no-error-on-unmatched-pattern`; it passes `--deny-warnings` because warnings (like `debugger`) otherwise exit 0.
 - `plugins` at the top of `.oxlintrc.json` replaces oxlint's default plugins (typescript, unicorn, oxc) silently, and a rule whose plugin is off does nothing. Add a plugin in an `overrides` entry, which adds to them; it also brings the plugin's default rules. `pnpm exec oxlint --print-config` shows what runs.
-- `oxlint --rules` prints nothing in 1.93.0. To check that a rule exists, run `pnpm exec oxlint -A all -D <plugin>/<rule>` on a scratch file.
+- `oxlint --rules` prints nothing in 1.93.0. To check a rule, run `pnpm exec oxlint --<plugin>-plugin -A all -D <plugin>/<rule>` on a scratch file that breaks it (no flag for the default plugins). An unknown rule, or one whose plugin is off, reports nothing and exits 0.
 - `nx run-many` exits 0 when no project has a target, so a lost target passes `validate` silently. The root is a project (with `format:check` and `lint`) only because of `"nx": {}` in `package.json`; keep it.
 - A new project under `libs/` or `apps/` needs `pnpm exec nx sync` (adds its reference to `tsconfig.json`), or `validate` fails as "out of sync".
 - Nx generators leave placeholders (`@org/...` names, an MIT `license`, an empty `dependencies`, a sample source and spec) and extras nothing uses (`@nx/js:lib` adds `@swc/helpers`, coverage and `vite`): drop them before committing. The implementer's hook can't delete the sample spec; the test writer does.
