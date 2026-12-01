@@ -41,5 +41,7 @@ At the end of every agent turn, the Stop hook runs `validate` from `.agents/fact
 - Type-check the web app alone: `pnpm --filter @flashcards/web exec tsc --build --force --emitDeclarationOnly`. It also builds `libs/cards`, so it works in a new worktree and sees library changes; `tsc --noEmit` needs a current `libs/cards/dist`.
 - The shell is zsh: quote globs in arguments, as in `grep -rn foo --include='*.tsx'`, or zsh fails with "no matches found".
 - macOS ships bash 3.2, which mangles `${var/pattern/repl}` when the pattern or replacement holds quotes or brackets. Write a script that rewrites source text in Node.
+- The pnpm bin here has no shebang, so `spawn("pnpm")` from Node fails with ENOEXEC. Spawn it through `sh -c 'pnpm "$@"'`, as `scripts/mutate.mjs` does.
+- The worktree guard reads `source` in `@flashcards/source` as the shell builtin and refuses `nx show project @flashcards/source`. `nx show projects --with-target test` worked.
 - jsdom has no tab order: `fireEvent.keyDown` with Tab moves no focus. A test of Tab or focus order uses `@testing-library/user-event` (`user.tab()`). Other tests keep `fireEvent`.
 - To see what a schema in `libs/cards` does, run a one-line script in that project (Node strips the types): `pnpm --filter @flashcards/cards exec node --input-type=module -e 'const { ZCard } = await import("./src/lib/schema.ts"); console.log(ZCard.safeParse({}).error.issues)'`. It runs from the root as one plain command, so the worktree guard lets it run; a `cd` first doesn't carry over in an agent thread.
