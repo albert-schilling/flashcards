@@ -4,5 +4,20 @@
     // Installed Factory files; an update replaces them.
     ".claude/",
     ".agents/"
+  ],
+  // Test files only. In overrides because a top-level "plugins" replaces oxlint's default plugins.
+  "overrides": [
+    {
+      "files": ["**/*.{test,spec}.{ts,tsx}", "**/{test,tests}/**"],
+      "plugins": ["vitest"],
+      "rules": {
+        // A test that expects an error names it, so it can't pass on an unrelated one.
+        "vitest/require-to-throw-message": "error",
+        // On by default with the plugin; the tests don't follow them yet. Turning them on: #159.
+        "vitest/expect-expect": "off",
+        "vitest/no-conditional-expect": "off",
+        "vitest/require-mock-type-parameters": "off"
+      }
+    }
   ]
 }
