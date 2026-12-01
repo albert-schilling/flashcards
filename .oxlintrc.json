@@ -8,7 +8,7 @@
   // Test files only. In overrides because a top-level "plugins" replaces oxlint's default plugins.
   "overrides": [
     {
-      "files": ["**/*.{test,spec}.{ts,tsx}", "**/test/**"],
+      "files": ["**/*.{test,spec}.{ts,tsx}", "**/{test,tests}/**"],
       "plugins": ["vitest"],
       "rules": {
         // A test that expects an error names it, so it can't pass on an unrelated one.
