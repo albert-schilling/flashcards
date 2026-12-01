@@ -7,6 +7,8 @@
 - `pnpm format`: format the repository with oxfmt.
 - `pnpm exec nx run <project>:<target>`: run one target of one project.
 - Test count and names: `NX_WORKSPACE_ROOT_PATH=$PWD pnpm --filter @flashcards/web exec vitest run --reporter=json --outputFile=<file>`, then `jq .numTotalTests <file>` and `jq -r '[.testResults[].assertionResults[].title] | sort[]' <file>` (it sorts inside jq: the worktree guard refuses a shell pipe). Give `<file>` as an absolute path: vitest runs in `apps/web/` and writes a relative one there.
+- `node scripts/mutate.mjs <source> <replacements.json> <test file>`: applies each replacement alone, runs the test file with Vitest from its project, restores the source and lists the replacements no test catches; exit 0 when none survives, 1 when some do, 2 on an error. The JSON is an array of `{ "from", "to" }`, each `from` once in the source; keep it in the scratchpad. A `kill -9` leaves the source changed.
+- Tests of `scripts/`: `pnpm exec vitest run scripts/<file>` from the root. The root `vitest.config.mts` runs only these, as the root project's `test`, so `validate` runs them but `pnpm exec vitest` at the root skips the apps and libs. They aren't type-checked.
 - Moved-line count: `git -c color.diff.oldMoved=blue -c color.diff.newMoved=blue -c color.diff.oldMovedAlternative=blue -c color.diff.newMovedAlternative=blue diff origin/main... --color-moved=plain --color-moved-ws=allow-indentation-change --color=always --output=<file>`, then `grep -c $'^\e\\[34m[-+]' <file>`. Run them as two commands: the worktree guard refuses the pipe.
 
 ## The Stop hook
@@ -39,5 +41,7 @@ At the end of every agent turn, the Stop hook runs `validate` from `.agents/fact
 - Type-check the web app alone: `pnpm --filter @flashcards/web exec tsc --build --force --emitDeclarationOnly`. It also builds `libs/cards`, so it works in a new worktree and sees library changes; `tsc --noEmit` needs a current `libs/cards/dist`.
 - The shell is zsh: quote globs in arguments, as in `grep -rn foo --include='*.tsx'`, or zsh fails with "no matches found".
 - macOS ships bash 3.2, which mangles `${var/pattern/repl}` when the pattern or replacement holds quotes or brackets. Write a script that rewrites source text in Node.
+- The pnpm bin here has no shebang, so `spawn("pnpm")` from Node fails with ENOEXEC. Spawn it through `sh -c 'pnpm "$@"'`, as `scripts/mutate.mjs` does.
+- The worktree guard reads `source` in `@flashcards/source` as the shell builtin and refuses `nx show project @flashcards/source`. To see which projects have a target, run `NX_WORKSPACE_ROOT_PATH=$PWD pnpm exec nx show projects --with-target test`.
 - jsdom has no tab order: `fireEvent.keyDown` with Tab moves no focus. A test of Tab or focus order uses `@testing-library/user-event` (`user.tab()`). Other tests keep `fireEvent`.
 - To see what a schema in `libs/cards` does, run a one-line script in that project (Node strips the types): `pnpm --filter @flashcards/cards exec node --input-type=module -e 'const { ZCard } = await import("./src/lib/schema.ts"); console.log(ZCard.safeParse({}).error.issues)'`. It runs from the root as one plain command, so the worktree guard lets it run; a `cd` first doesn't carry over in an agent thread.
