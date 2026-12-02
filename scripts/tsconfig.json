@@ -1,8 +1,10 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    // Node runs the scripts as .ts and the tests import them with the extension.
+    // Node runs the scripts by stripping types: only syntax it can strip, type-only imports marked `type`, and `.ts` in relative imports.
     "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     // tsc --build writes only declarations, to out-tsc, not next to the scripts.
     "outDir": "out-tsc"
   },
