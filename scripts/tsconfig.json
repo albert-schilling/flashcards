@@ -1,0 +1,10 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    // The scripts are plain JavaScript (.mjs); check their JSDoc types too.
+    "allowJs": true,
+    "checkJs": true,
+    // tsc --build writes only declarations, to out-tsc, not next to the scripts.
+    "outDir": "out-tsc"
+  }
+}

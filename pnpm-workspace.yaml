@@ -1,6 +1,7 @@
 packages:
   - "apps/*"
   - "libs/*"
+  - "scripts"
 
 # pnpm blocks dependency build scripts unless allowed; Nx needs its install script.
 allowBuilds:
