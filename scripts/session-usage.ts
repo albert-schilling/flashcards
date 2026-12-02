@@ -23,7 +23,7 @@ type TModelTotals = {
   messages: number;
 };
 
-// Parsed log lines; the format has no schema here.
+/** Parsed log lines, typed `any`: the format has no schema here. */
 function readLines(file: string): any[] {
   return readFileSync(file, "utf8")
     .split("\n")
@@ -39,9 +39,7 @@ function subagentFiles(sessionFile: string): string[] {
     .map((name) => join(dir, name));
 }
 
-/**
- * A line is the person typing when it is a user message with text, not a tool result or a harness note.
- */
+/** A line is the person typing when it is a user message with text, not a tool result or a harness note. */
 function isPersonTyping(line: any): boolean {
   if (line.type !== "user" || line.isMeta || line.isSidechain) return false;
   const content = line.message?.content;
@@ -49,7 +47,7 @@ function isPersonTyping(line: any): boolean {
   return Array.isArray(content) && content.some((block) => block.type === "text");
 }
 
-// `usage` is the `usage` object of a logged message.
+/** `usage` is a logged message's `usage` object. */
 function addUsage(totals: Record<string, TModelTotals>, model: string, usage: any): void {
   const t = (totals[model] ??= {
     input: 0,
