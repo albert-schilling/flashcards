@@ -10,7 +10,11 @@ import { dirname, relative, resolve } from "node:path";
 const root = resolve(import.meta.dirname, "..");
 const baselineFailure = "The tests fail without any replacement";
 
-/** `pnpm exec vitest run <file>` from the nearest folder above the test file with a package.json, so that project's Vitest config applies; throws when there is none. */
+/**
+ * `pnpm exec vitest run <file>` from the nearest folder above the test file with a package.json, so that project's Vitest config applies; throws when there is none.
+ * @param {string} testFile
+ * @returns {{ cwd: string, args: string[] }}
+ */
 export function testCommand(testFile) {
   let cwd = dirname(testFile);
   while (!existsSync(resolve(cwd, "package.json"))) {
@@ -35,13 +39,13 @@ export async function mutate({ source, replacements, run }) {
   }
   if (!(await run())) throw new Error(baselineFailure);
 
-  const handlers = ["SIGINT", "SIGTERM", "SIGHUP"].map((signal) => {
+  const handlers = /** @type {const} */ (["SIGINT", "SIGTERM", "SIGHUP"]).map((signal) => {
     const handler = () => {
       writeFileSync(source, original);
       process.exit(128 + constants.signals[signal]);
     };
     process.on(signal, handler);
-    return [signal, handler];
+    return /** @type {const} */ ([signal, handler]);
   });
   const survivors = [];
   try {
@@ -60,6 +64,7 @@ export async function mutate({ source, replacements, run }) {
   return survivors;
 }
 
+/** @param {string} testFile */
 function runTests(testFile) {
   const { cwd, args } = testCommand(testFile);
   return new Promise((done, fail) => {
@@ -88,8 +93,8 @@ if (import.meta.main) {
     console.log(`${survivors.length} of ${replacements.length} replacements survived.`);
     process.exit(survivors.length === 0 ? 0 : 1);
   } catch (error) {
-    console.error(error.message);
-    if (error.message === baselineFailure) {
+    console.error(/** @type {Error} */ (error).message);
+    if (/** @type {Error} */ (error).message === baselineFailure) {
       const { cwd, args } = testCommand(absoluteTest);
       console.error(
         `Run it by hand: (cd ${cwd} && NX_WORKSPACE_ROOT_PATH=${root} pnpm ${args.join(" ")})`,
