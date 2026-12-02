@@ -39,8 +39,10 @@ function subagentFiles(sessionFile) {
     .map((name) => join(dir, name));
 }
 
-// A line is the person typing when it is a user message with text, not a tool result or a harness note.
-/** @param {any} line A parsed log line. */
+/**
+ * A line is the person typing when it is a user message with text, not a tool result or a harness note.
+ * @param {any} line A parsed log line.
+ */
 function isPersonTyping(line) {
   if (line.type !== "user" || line.isMeta || line.isSidechain) return false;
   const content = line.message?.content;
