@@ -133,7 +133,7 @@ for (const session of sessions) {
       // Waiting for the person: from a question to its answer, and from the agent's last reply to the person's next message.
       for (const block of Array.isArray(message?.content) ? message.content : []) {
         if (block.type === "tool_result" && asked.has(block.tool_use_id) && at !== undefined) {
-          waitingMs += at - asked.get(block.tool_use_id);
+          waitingMs += at - (asked.get(block.tool_use_id) as number);
           asked.delete(block.tool_use_id);
         }
       }
