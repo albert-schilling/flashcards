@@ -8,12 +8,21 @@ import { basename, dirname, join } from "node:path";
 // US dollars per million tokens, from the Anthropic pricing table as of 2026-11-03.
 // Cache writes: 1.25 times input for the 5-minute cache, 2 times for the 1-hour cache.
 // Check https://platform.claude.com/docs/en/about-claude/pricing before using the numbers.
+/** @type {Record<string, { input: number, output: number, cacheRead: number }>} */
 const prices = {
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01 },
 };
 
+/**
+ * @typedef {{ input: number, cacheWrite5m: number, cacheWrite1h: number, cacheRead: number, output: number, messages: number }} TModelTotals
+ */
+
+/**
+ * @param {string} file
+ * @returns {any[]} Parsed log lines; the format has no schema here.
+ */
 function readLines(file) {
   return readFileSync(file, "utf8")
     .split("\n")
@@ -21,6 +30,7 @@ function readLines(file) {
     .map((line) => JSON.parse(line));
 }
 
+/** @param {string} sessionFile */
 function subagentFiles(sessionFile) {
   const dir = join(dirname(sessionFile), basename(sessionFile, ".jsonl"), "subagents");
   if (!existsSync(dir)) return [];
@@ -29,7 +39,10 @@ function subagentFiles(sessionFile) {
     .map((name) => join(dir, name));
 }
 
-// A line is the person typing when it is a user message with text, not a tool result or a harness note.
+/**
+ * A line is the person typing when it is a user message with text, not a tool result or a harness note.
+ * @param {any} line A parsed log line.
+ */
 function isPersonTyping(line) {
   if (line.type !== "user" || line.isMeta || line.isSidechain) return false;
   const content = line.message?.content;
@@ -37,6 +50,11 @@ function isPersonTyping(line) {
   return Array.isArray(content) && content.some((block) => block.type === "text");
 }
 
+/**
+ * @param {Record<string, TModelTotals>} totals
+ * @param {string} model
+ * @param {any} usage The `usage` object of a logged message.
+ */
 function addUsage(totals, model, usage) {
   const t = (totals[model] ??= {
     input: 0,
@@ -55,6 +73,10 @@ function addUsage(totals, model, usage) {
   t.messages += 1;
 }
 
+/**
+ * @param {string} model
+ * @param {TModelTotals} t
+ */
 function cost(model, t) {
   const p = prices[model];
   if (!p) return undefined;
@@ -75,6 +97,7 @@ if (sessions.length === 0) {
   process.exit(1);
 }
 
+/** @type {Record<string, TModelTotals>} */
 const totals = {};
 const seen = new Set();
 let toolCalls = 0;
@@ -139,13 +162,14 @@ const models = Object.entries(totals)
   .filter(([, t]) => t.input + t.cacheWrite5m + t.cacheWrite1h + t.cacheRead + t.output > 0)
   .map(([model, t]) => ({ model, ...t, usd: cost(model, t) }));
 const totalUsd = models.reduce((sum, m) => sum + (m.usd ?? 0), 0);
+/** @param {number} ms */
 const minutes = (ms) => Math.round(ms / 60000);
 const result = {
   sessions,
   subagents,
-  wallClockMinutes: start === undefined ? 0 : minutes(end - start),
+  wallClockMinutes: start === undefined ? 0 : minutes(/** @type {number} */ (end) - start),
   waitingForPersonMinutes: minutes(waitingMs),
-  agentMinutes: start === undefined ? 0 : minutes(end - start - waitingMs),
+  agentMinutes: start === undefined ? 0 : minutes(/** @type {number} */ (end) - start - waitingMs),
   personMessages,
   questionsToPerson,
   apiResponses: seen.size,
