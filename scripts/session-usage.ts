@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Sums token use, cost and time of Claude Code sessions, sub-agents included.
-// Usage: node scripts/session-usage.mjs [--json] <session.jsonl> [more.jsonl ...]
+// Usage: node scripts/session-usage.ts [--json] <session.jsonl> [more.jsonl ...]
 // Sessions live in ~/.claude/projects/<project>/<session-id>.jsonl; sub-agents in <session-id>/subagents/*.jsonl.
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
@@ -8,30 +8,30 @@ import { basename, dirname, join } from "node:path";
 // US dollars per million tokens, from the Anthropic pricing table as of 2026-11-03.
 // Cache writes: 1.25 times input for the 5-minute cache, 2 times for the 1-hour cache.
 // Check https://platform.claude.com/docs/en/about-claude/pricing before using the numbers.
-/** @type {Record<string, { input: number, output: number, cacheRead: number }>} */
-const prices = {
+const prices: Record<string, { input: number; output: number; cacheRead: number }> = {
   "claude-opus-5-5": { input: 4, output: 20, cacheRead: 0.2 },
   "claude-sonnet-5-5": { input: 2, output: 10, cacheRead: 0.1 },
   "claude-haiku-5-5": { input: 0.1, output: 0.5, cacheRead: 0.01 },
 };
 
-/**
- * @typedef {{ input: number, cacheWrite5m: number, cacheWrite1h: number, cacheRead: number, output: number, messages: number }} TModelTotals
- */
+type TModelTotals = {
+  input: number;
+  cacheWrite5m: number;
+  cacheWrite1h: number;
+  cacheRead: number;
+  output: number;
+  messages: number;
+};
 
-/**
- * @param {string} file
- * @returns {any[]} Parsed log lines; the format has no schema here.
- */
-function readLines(file) {
+// Parsed log lines; the format has no schema here.
+function readLines(file: string): any[] {
   return readFileSync(file, "utf8")
     .split("\n")
     .filter(Boolean)
     .map((line) => JSON.parse(line));
 }
 
-/** @param {string} sessionFile */
-function subagentFiles(sessionFile) {
+function subagentFiles(sessionFile: string): string[] {
   const dir = join(dirname(sessionFile), basename(sessionFile, ".jsonl"), "subagents");
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
@@ -41,21 +41,16 @@ function subagentFiles(sessionFile) {
 
 /**
  * A line is the person typing when it is a user message with text, not a tool result or a harness note.
- * @param {any} line A parsed log line.
  */
-function isPersonTyping(line) {
+function isPersonTyping(line: any): boolean {
   if (line.type !== "user" || line.isMeta || line.isSidechain) return false;
   const content = line.message?.content;
   if (typeof content === "string") return !content.startsWith("<");
   return Array.isArray(content) && content.some((block) => block.type === "text");
 }
 
-/**
- * @param {Record<string, TModelTotals>} totals
- * @param {string} model
- * @param {any} usage The `usage` object of a logged message.
- */
-function addUsage(totals, model, usage) {
+// `usage` is the `usage` object of a logged message.
+function addUsage(totals: Record<string, TModelTotals>, model: string, usage: any): void {
   const t = (totals[model] ??= {
     input: 0,
     cacheWrite5m: 0,
@@ -73,11 +68,7 @@ function addUsage(totals, model, usage) {
   t.messages += 1;
 }
 
-/**
- * @param {string} model
- * @param {TModelTotals} t
- */
-function cost(model, t) {
+function cost(model: string, t: TModelTotals): number | undefined {
   const p = prices[model];
   if (!p) return undefined;
   const dollars =
@@ -93,16 +84,15 @@ const args = process.argv.slice(2);
 const asJson = args.includes("--json");
 const sessions = args.filter((arg) => arg !== "--json");
 if (sessions.length === 0) {
-  console.error("Usage: node scripts/session-usage.mjs [--json] <session.jsonl> [more.jsonl ...]");
+  console.error("Usage: node scripts/session-usage.ts [--json] <session.jsonl> [more.jsonl ...]");
   process.exit(1);
 }
 
-/** @type {Record<string, TModelTotals>} */
-const totals = {};
-const seen = new Set();
+const totals: Record<string, TModelTotals> = {};
+const seen = new Set<string>();
 let toolCalls = 0;
-let start;
-let end;
+let start: number | undefined;
+let end: number | undefined;
 let waitingMs = 0;
 let personMessages = 0;
 let questionsToPerson = 0;
@@ -114,8 +104,8 @@ for (const session of sessions) {
   for (const file of files) {
     const lines = readLines(file);
     const isMain = file === session;
-    const asked = new Map();
-    let lastAssistantAt;
+    const asked = new Map<string, number | undefined>();
+    let lastAssistantAt: number | undefined;
     for (const line of lines) {
       const at = line.timestamp ? Date.parse(line.timestamp) : undefined;
       if (isMain && at !== undefined) {
@@ -162,14 +152,13 @@ const models = Object.entries(totals)
   .filter(([, t]) => t.input + t.cacheWrite5m + t.cacheWrite1h + t.cacheRead + t.output > 0)
   .map(([model, t]) => ({ model, ...t, usd: cost(model, t) }));
 const totalUsd = models.reduce((sum, m) => sum + (m.usd ?? 0), 0);
-/** @param {number} ms */
-const minutes = (ms) => Math.round(ms / 60000);
+const minutes = (ms: number) => Math.round(ms / 60000);
 const result = {
   sessions,
   subagents,
-  wallClockMinutes: start === undefined ? 0 : minutes(/** @type {number} */ (end) - start),
+  wallClockMinutes: start === undefined ? 0 : minutes((end as number) - start),
   waitingForPersonMinutes: minutes(waitingMs),
-  agentMinutes: start === undefined ? 0 : minutes(/** @type {number} */ (end) - start - waitingMs),
+  agentMinutes: start === undefined ? 0 : minutes((end as number) - start - waitingMs),
   personMessages,
   questionsToPerson,
   apiResponses: seen.size,

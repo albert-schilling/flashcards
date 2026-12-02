@@ -1,9 +1,8 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    // The scripts are plain JavaScript (.mjs); check their JSDoc types too.
-    "allowJs": true,
-    "checkJs": true,
+    // Node runs the scripts as .ts and the tests import them with the extension.
+    "allowImportingTsExtensions": true,
     // tsc --build writes only declarations, to out-tsc, not next to the scripts.
     "outDir": "out-tsc"
   },
