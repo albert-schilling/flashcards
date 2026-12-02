@@ -164,7 +164,7 @@ const root = resolve(import.meta.dirname, "..");
 
 it.each([
   ["apps/web/src/Modal.focus.test.tsx", "apps/web", "src/Modal.focus.test.tsx"],
-  ["scripts/mutate.test.ts", ".", "scripts/mutate.test.ts"],
+  ["scripts/mutate.test.ts", "scripts", "mutate.test.ts"],
 ])("runs %s with Vitest from %s", (testFile, cwd, path) => {
   const command = testCommand(join(root, testFile));
 
