@@ -4,7 +4,7 @@ import { constants, tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { afterEach, beforeEach, expect, it } from "vitest";
-import { mutate, testCommand } from "./mutate.mjs";
+import { mutate, testCommand } from "./mutate.ts";
 
 const ORIGINAL = 'export const focusable = "a[href], button, input";\n';
 let dir: string;
@@ -85,7 +85,7 @@ it.each(["SIGINT", "SIGTERM", "SIGHUP"] as const)(
   async (signal) => {
     const script = `
       import { readFileSync } from "node:fs";
-      const { mutate } = await import(${JSON.stringify(pathToFileURL(resolve(import.meta.dirname, "mutate.mjs")).href)});
+      const { mutate } = await import(${JSON.stringify(pathToFileURL(resolve(import.meta.dirname, "mutate.ts")).href)});
       const source = ${JSON.stringify(source)};
       await mutate({ source, replacements: [{ from: ", button", to: "" }], run: async () => {
         if (readFileSync(source, "utf8") === ${JSON.stringify(ORIGINAL)}) return true;
