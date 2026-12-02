@@ -6,5 +6,7 @@
     "checkJs": true,
     // tsc --build writes only declarations, to out-tsc, not next to the scripts.
     "outDir": "out-tsc"
-  }
+  },
+  // TypeScript's default, written out: without an include Nx hashes the typecheck by `production`, which leaves out the tests.
+  "include": ["**/*"]
 }
