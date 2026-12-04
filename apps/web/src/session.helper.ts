@@ -12,19 +12,8 @@ export function withinAllowedError(
   );
 }
 
-export function allTags(cards: TCard[]): string[] {
-  return [...new Set(cards.flatMap((card) => [...card.tags.domain, ...card.tags.topic]))].sort();
-}
-
-export function pickCards<T extends TCard>(
-  cards: T[],
-  reviews: TReview[],
-  size: number,
-  tag?: string,
-): T[] {
-  const picked = cards.filter(
-    (card) => !tag || card.tags.domain.includes(tag) || card.tags.topic.includes(tag),
-  );
+export function pickCards<T extends TCard>(cards: T[], reviews: TReview[], size: number): T[] {
+  const picked = [...cards];
   // Fisher–Yates; shuffling first keeps unseen and tied Cards in random order.
   for (let i = picked.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));

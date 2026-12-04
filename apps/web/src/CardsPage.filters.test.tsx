@@ -14,23 +14,21 @@ import {
 } from "./test/cards.fixtures";
 import {
   deleteAllButton,
+  domainSelect,
   listedIds,
-  pickTag,
+  optionTexts,
+  pickDomain,
+  pickTopic,
   pickType,
   renderCardsPage,
   search,
   shownTexts,
-  tagSelect,
+  topicSelect,
   typeNames,
   typeSelect,
 } from "./test/cards.page.helpers";
 
 const cardTypes = Object.keys(typeNames) as TCard["type"][];
-
-/** The option texts of this select, in order. */
-function optionTexts(select: HTMLSelectElement): string[] {
-  return [...select.options].map((option) => option.textContent!);
-}
 
 it.each([
   { case: "with Cards", cards: [qa("a", 1)] },
@@ -123,7 +121,7 @@ describe("search", () => {
   });
 });
 
-describe("Type and Tag", () => {
+describe("Type, Domain and Topic", () => {
   it("Type formula lists only the formula Cards", () => {
     renderCardsPage([qa("a", 1), formula("x", 1), cloze("b", 1), formula("z", 1)]);
 
@@ -132,20 +130,25 @@ describe("Type and Tag", () => {
     expect(listedIds()).toEqual(["x", "z"]);
   });
 
+  // b has Statistics only as a topic, so Domain Statistics leaves it out; "" is all.
   it.each([
-    { kind: "domain", tag: "Statistics", ids: ["a", "c"] },
-    { kind: "topic", tag: "Decision Tree", ids: ["c", "d"] },
-  ])("a Tag lists only the Cards with it as a $kind tag", ({ tag, ids }) => {
+    { domain: "Statistics", topic: "", ids: ["a", "c"], count: "2 of 4 Cards" },
+    { domain: "", topic: "Statistics", ids: ["b"], count: "1 of 4 Cards" },
+    { domain: "Statistics", topic: "Decision Tree", ids: ["c"], count: "1 of 4 Cards" },
+    { domain: "", topic: "", ids: ["a", "b", "c", "d"], count: "4 of 4 Cards" },
+  ])("Domain '$domain' and Topic '$topic' list $ids, $count", ({ domain, topic, ids, count }) => {
     renderCardsPage([
       tagged(qa("a", 1), ["Statistics"], ["Regression"]),
-      tagged(qa("b", 1), ["Machine Learning"], ["Regression"]),
+      tagged(qa("b", 1), ["Machine Learning"], ["Statistics"]),
       tagged(formula("c", 1), ["Statistics"], ["Decision Tree"]),
       tagged(cloze("d", 1), ["Machine Learning"], ["Decision Tree"]),
     ]);
 
-    pickTag(tag);
+    pickDomain(domain);
+    pickTopic(topic);
 
     expect(listedIds()).toEqual(ids);
+    expect(screen.getByText(count)).toBeTruthy();
   });
 
   /** Each filter alone lets more than f1 through. */
@@ -156,26 +159,26 @@ describe("Type and Tag", () => {
     tagged(formula("g1", 1), ["Statistics"], ["Decision Tree"]),
   ];
 
-  it("search, Type and Tag together list only the Cards that match all three", () => {
+  it("search, Type and Topic together list only the Cards that match all three", () => {
     renderCardsPage(mixed);
 
     search("1");
     pickType("formula");
-    pickTag("Regression");
+    pickTopic("Regression");
 
     expect(listedIds()).toEqual(["f1"]);
     expect(screen.getByText("1 of 4 Cards")).toBeTruthy();
   });
 
-  it("clearing the search, Type and Tag lists every Card again", () => {
+  it("clearing the search, Type and Topic lists every Card again", () => {
     renderCardsPage(mixed);
     search("1");
     pickType("formula");
-    pickTag("Regression");
+    pickTopic("Regression");
 
     search("");
     pickType("");
-    pickTag("");
+    pickTopic("");
 
     expect(listedIds()).toEqual(["f1", "f2", "q1", "g1"]);
     expect(screen.getByText("4 of 4 Cards")).toBeTruthy();
@@ -206,36 +209,55 @@ describe("Type and Tag", () => {
     expect(listedIds()).toEqual(["x", "z"]);
   });
 
-  it("the Tag select offers Any tag, then every tag of the Cards once, sorted", () => {
+  it("the Domain and Topic selects offer All domains and All topics, then each tag of that kind once, sorted", () => {
+    // Statistics is both a domain and a topic, so it is in both selects.
     renderCardsPage([
       tagged(qa("a", 1), ["Statistics", "Machine Learning"], ["Regression", "Statistics"]),
       tagged(qa("b", 1), ["Machine Learning"], ["Decision Tree"]),
     ]);
 
-    expect(tagSelect().value).toBe("");
-    expect(optionTexts(tagSelect())).toEqual([
-      "Any tag",
+    expect(domainSelect().value).toBe("");
+    expect(optionTexts(domainSelect())).toEqual(["All domains", "Machine Learning", "Statistics"]);
+    expect(topicSelect().value).toBe("");
+    expect(optionTexts(topicSelect())).toEqual([
+      "All topics",
       "Decision Tree",
-      "Machine Learning",
       "Regression",
       "Statistics",
     ]);
   });
 
-  it("when the last Card with the picked tag goes, the Tag goes back to Any tag and every Card shows", () => {
-    const { rerender } = renderCardsPage([
-      plain(qa("a", 1)),
-      tagged(qa("b", 1), ["Machine Learning"], ["Decision Tree"]),
-      plain(qa("c", 1)),
-    ]);
-    pickTag("Decision Tree");
-    expect(listedIds()).toEqual(["b"]);
+  it.each([
+    {
+      case: "the Domain and Topic go back to all",
+      chosen: ["Machine Learning", "Decision Tree"],
+      gone: "c",
+      shown: { domain: "", topic: "", ids: ["a", "b", "d"], count: "3 of 3 Cards" },
+    },
+    {
+      case: "only the Topic goes back to all",
+      chosen: ["Statistics", "Bias"],
+      gone: "b",
+      shown: { domain: "Statistics", topic: "", ids: ["a", "d"], count: "2 of 3 Cards" },
+    },
+  ])("when the last Card with the chosen tags goes, $case", ({ chosen, gone, shown }) => {
+    const cards = [
+      tagged(qa("a", 1), ["Statistics"], ["Regression"]),
+      tagged(qa("b", 1), ["Statistics"], ["Bias"]),
+      tagged(qa("c", 1), ["Machine Learning"], ["Decision Tree"]),
+      tagged(qa("d", 1), ["Statistics"], ["Regression"]),
+    ];
+    const { rerender } = renderCardsPage(cards);
+    pickDomain(chosen[0]);
+    pickTopic(chosen[1]);
+    expect(listedIds()).toEqual([gone]);
 
-    rerender([plain(qa("a", 1)), plain(qa("c", 1))]);
+    rerender(cards.filter((card) => card.id !== gone));
 
-    expect(tagSelect().value).toBe("");
-    expect(listedIds()).toEqual(["a", "c"]);
-    expect(screen.getByText("2 of 2 Cards")).toBeTruthy();
+    expect(domainSelect().value).toBe(shown.domain);
+    expect(topicSelect().value).toBe(shown.topic);
+    expect(listedIds()).toEqual(shown.ids);
+    expect(screen.getByText(shown.count)).toBeTruthy();
   });
 });
 
@@ -283,7 +305,8 @@ it("with no Cards, shows the toolbar, 0 of 0 Cards and No Cards yet, not the no-
 
   expect(screen.getByRole("searchbox", { name: "Search Cards" })).toBeTruthy();
   expect(typeSelect()).toBeTruthy();
-  expect(tagSelect()).toBeTruthy();
+  expect(domainSelect()).toBeTruthy();
+  expect(topicSelect()).toBeTruthy();
   expect(screen.getByText("0 of 0 Cards")).toBeTruthy();
   expect(screen.getByRole("heading", { level: 3, name: "No Cards yet" })).toBeTruthy();
   expect(screen.queryByText("No matching Cards")).toBeNull();
@@ -310,7 +333,8 @@ it("in German, shows the toolbar labels and the count", () => {
   const field = screen.getByRole<HTMLInputElement>("searchbox", { name: "Karten suchen" });
   expect(field.placeholder).toBe("Frage, ID oder Tag");
   expect(optionTexts(typeSelect("Typ"))[0]).toBe("Alle Typen");
-  expect(optionTexts(tagSelect())[0]).toBe("Alle Tags");
+  expect(optionTexts(domainSelect("Fachgebiet"))[0]).toBe("Alle Fachgebiete");
+  expect(optionTexts(topicSelect("Thema"))[0]).toBe("Alle Themen");
   expect(screen.getByText("2 von 2 Karten")).toBeTruthy();
 
   search("b", "Karten suchen");

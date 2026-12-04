@@ -37,8 +37,16 @@ Figures computed from the Review log, such as how often a Card was answered righ
 _Avoid_: Results, score
 
 **Session**:
-One sitting in which the Learner answers Cards: a chosen number, optionally filtered by tag, or one Card started from its preview. Cards can be added while it runs.
+One sitting in which the Learner answers Cards: a chosen number, optionally filtered by Domain tag and Topic tag, or one Card started from its preview. Cards can be added while it runs.
 _Avoid_: Round, quiz, practice
+
+**Domain tag**:
+The broad field a Card belongs to, for example "Machine Learning"; one or more per Card. German label "Fachgebiet".
+_Avoid_: Category, subject
+
+**Topic tag**:
+What a Card is about within its domain, for example "Decision Tree"; one or more per Card. German label "Thema".
+_Avoid_: Subtopic, keyword
 
 **Learner**:
 The one person using the app.

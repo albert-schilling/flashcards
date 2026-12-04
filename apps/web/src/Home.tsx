@@ -1,17 +1,18 @@
 import { ArrowRight, ChartColumn, Plus, RotateCcw, Upload } from "lucide-react";
+import type { TCard } from "@flashcards/cards";
 import { EmptyState } from "./EmptyState";
 import { useText } from "./language.context";
 import { PageHeading } from "./PageHeading";
-import { Select } from "./Select";
+import { TagFilter } from "./TagFilter";
+import type { TTagFilter } from "./tag.filter.helper";
 
 /** Upload Deck and the link call onCards, which opens the Cards page and its Files panel; Create Card calls onCreate, which opens it with the Card editor. */
 export function Home(props: {
-  cardCount: number;
   size: number;
   onSize: (size: number) => void;
-  tags: string[];
-  tag: string;
-  onTag: (tag: string) => void;
+  cards: TCard[];
+  tagFilter: TTagFilter;
+  onTagFilter: (filter: TTagFilter) => void;
   canStart: boolean;
   onStart: () => void;
   onStatistics: () => void;
@@ -23,7 +24,7 @@ export function Home(props: {
   return (
     <>
       <PageHeading eyebrow={text.welcomeBack} title="Flashcards" intro={text.homeIntro} />
-      {props.cardCount === 0 ? (
+      {props.cards.length === 0 ? (
         <section className="panel home-empty">
           <EmptyState />
           <div className="empty-actions">
@@ -50,6 +51,11 @@ export function Home(props: {
               </div>
             </div>
             <div className="form-grid">
+              <TagFilter
+                cards={props.cards}
+                filter={props.tagFilter}
+                onFilter={props.onTagFilter}
+              />
               <label className="field">
                 {text.cards}
                 <input
@@ -58,15 +64,6 @@ export function Home(props: {
                   value={props.size}
                   onChange={(event) => props.onSize(event.target.valueAsNumber)}
                 />
-              </label>
-              <label className="field">
-                {text.tag}
-                <Select value={props.tag} onChange={(event) => props.onTag(event.target.value)}>
-                  <option value="">{text.anyTag}</option>
-                  {props.tags.map((name) => (
-                    <option key={name}>{name}</option>
-                  ))}
-                </Select>
               </label>
             </div>
             <button
@@ -84,7 +81,7 @@ export function Home(props: {
           </section>
           <button className="home-library-link" onClick={props.onCards}>
             <span>
-              <strong>{text.cardCount(props.cardCount)}</strong>
+              <strong>{text.cardCount(props.cards.length)}</strong>
               <small>{text.manageLibrary}</small>
             </span>
             <ArrowRight size={20} aria-hidden="true" />
