@@ -5,7 +5,7 @@
 
 ## Labels
 
-- `ready-for-agent`: a person has checked the issue is complete and the Factory may take it. Only a person applies it.
+- `ready-for-agent`: the Factory may take the issue. A person applies it after checking the issue is complete, or tells an agent in the session to apply it ([`triage-labels.md`](../agents/triage-labels.md)).
 - `needs-info`: the issue is missing a section or an answer; the Factory stopped on it.
 - `friction`: a papercut an agent hit but didn't fix, because it was outside the issue.
 - `pre-existing`: a problem a reviewer found in code the pull request didn't change.
