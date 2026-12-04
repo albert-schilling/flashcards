@@ -5,7 +5,7 @@ export type TTagFilter = { domain: string; topic: string };
 
 export const anyTags: TTagFilter = { domain: "", topic: "" };
 
-function unique(values: string[]): string[] {
+function sortedUnique(values: string[]): string[] {
   return [...new Set(values)].sort();
 }
 
@@ -14,10 +14,10 @@ export function tagOptions(
   cards: TCard[],
   chosen: TTagFilter,
 ): { domains: string[]; topics: string[]; filter: TTagFilter } {
-  const domains = unique(cards.flatMap((card) => card.tags.domain));
+  const domains = sortedUnique(cards.flatMap((card) => card.tags.domain));
   // The domain is cleaned first: the topics depend on it.
   const domain = domains.includes(chosen.domain) ? chosen.domain : "";
-  const topics = unique(
+  const topics = sortedUnique(
     cards
       .filter((card) => domain === "" || card.tags.domain.includes(domain))
       .flatMap((card) => card.tags.topic),

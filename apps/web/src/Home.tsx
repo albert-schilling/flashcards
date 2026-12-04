@@ -8,7 +8,6 @@ import type { TTagFilter } from "./tag.filter.helper";
 
 /** Upload Deck and the link call onCards, which opens the Cards page and its Files panel; Create Card calls onCreate, which opens it with the Card editor. */
 export function Home(props: {
-  cardCount: number;
   size: number;
   onSize: (size: number) => void;
   cards: TCard[];
@@ -25,7 +24,7 @@ export function Home(props: {
   return (
     <>
       <PageHeading eyebrow={text.welcomeBack} title="Flashcards" intro={text.homeIntro} />
-      {props.cardCount === 0 ? (
+      {props.cards.length === 0 ? (
         <section className="panel home-empty">
           <EmptyState />
           <div className="empty-actions">
@@ -82,7 +81,7 @@ export function Home(props: {
           </section>
           <button className="home-library-link" onClick={props.onCards}>
             <span>
-              <strong>{text.cardCount(props.cardCount)}</strong>
+              <strong>{text.cardCount(props.cards.length)}</strong>
               <small>{text.manageLibrary}</small>
             </span>
             <ArrowRight size={20} aria-hidden="true" />

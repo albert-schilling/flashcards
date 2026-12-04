@@ -122,12 +122,13 @@ export function App() {
   }
 
   function startSession() {
+    // A chosen tag can vanish when Cards are deleted or replaced; tagOptions then sets it back to all.
+    const { filter } = tagOptions(cards, chosenTags);
     return loadReviews().then((log) => {
       setSession({
         id: (session?.id ?? 0) + 1,
         cards: pickCards(
-          // A chosen tag can vanish when Cards are deleted or replaced; tagOptions then sets it back to all.
-          cards.filter((card) => hasTags(card, tagOptions(cards, chosenTags).filter)),
+          cards.filter((card) => hasTags(card, filter)),
           log,
           size,
         ),
@@ -215,7 +216,6 @@ export function App() {
         )}
         {page === "home" && (
           <Home
-            cardCount={cards.length}
             size={size}
             onSize={setSize}
             cards={cards}
