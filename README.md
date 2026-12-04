@@ -15,7 +15,7 @@ Each run ends with a retro that improves the harness: conventions, checks and th
 
 ## Stack
 
-- TypeScript 6, React 19 and Vite 8 in `apps/web`
+- TypeScript 7 (6 kept only for Nx, #173), React 19 and Vite 8 in `apps/web`; the scripts in `scripts/` are TypeScript that Node runs directly
 - Zod 4 for the Card and Deck schema in `libs/cards`
 - IndexedDB (through `idb`) for Cards, the Review log and settings
 - TanStack Virtual for the long Cards list, lucide-react for icons
