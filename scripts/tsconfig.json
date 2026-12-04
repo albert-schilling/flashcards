@@ -1,9 +1,10 @@
 {
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
-    // The scripts are plain JavaScript (.mjs); check their JSDoc types too.
-    "allowJs": true,
-    "checkJs": true,
+    // Node runs the scripts by stripping types: only syntax it can strip, type-only imports marked `type`, and `.ts` in relative imports.
+    "allowImportingTsExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
     // tsc --build writes only declarations, to out-tsc, not next to the scripts.
     "outDir": "out-tsc"
   },

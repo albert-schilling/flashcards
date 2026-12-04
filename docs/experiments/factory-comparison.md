@@ -64,7 +64,7 @@ The paragraph: "Run without me: don't ask me anything and don't wait for me. Whe
 | Cost in USD, at API prices                                           | Tokens times the price per model and kind                                       |
 | API responses and tool calls                                         | Transcript                                                                      |
 
-`node scripts/session-usage.mjs <session.jsonl>` reports all of these. Claude Code stores each session as `~/.claude/projects/<project>/<session-id>.jsonl` and its sub-agents under `<session-id>/subagents/`. The script counts the sub-agents, dedupes responses logged once per content block, and prices them from a table in the script. Check that table against Anthropic's pricing page before the run.
+`node scripts/session-usage.ts <session.jsonl>` reports all of these. Claude Code stores each session as `~/.claude/projects/<project>/<session-id>.jsonl` and its sub-agents under `<session-id>/subagents/`. The script counts the sub-agents, dedupes responses logged once per content block, and prices them from a table in the script. Check that table against Anthropic's pricing page before the run.
 
 ### Autonomy
 
