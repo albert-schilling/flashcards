@@ -7,7 +7,7 @@ Issues and specs for this repo live as GitHub issues. Use the `gh` CLI for all o
 The Factory runs issues here (`/factory <issue>`). These rules override the issue formats and labelling in other skills.
 
 - Every issue uses the `## ` sections of `.github/ISSUE_TEMPLATE/task.md`: Goal, Context, Acceptance criteria, Out of scope, How to verify. Fill them all; the Factory refuses an issue with a missing or placeholder section. Map other formats into them: "What to build" and "Parent" go into Goal, dependencies go into Goal as "Depends on #N" (and as native blocked-by links), and an agent brief goes into the issue body, not a comment.
-- Apply `ready-for-agent` only when the person tells you to in the session, and quote that instruction in the run log. Otherwise a person applies it, after checking the issue: leave the issue for them and tell them which issues to check.
+- Never apply `ready-for-agent`. Only a person applies it, after checking the issue. Leave the issue for the person and tell them which issues to check.
 
 ## Conventions
 
