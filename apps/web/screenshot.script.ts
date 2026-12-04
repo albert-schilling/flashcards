@@ -21,6 +21,11 @@ async function uploadExampleDeck(page: Page, text: TUiText = uiText.en): Promise
   await goTo(page, text.home, text);
 }
 
+// Picks an option in the Domain or Topic select. The name is matched at the start, because a select's label name includes its option names and Playwright matches substrings: German "Thema" is inside "Mathematics".
+async function selectTag(page: Page, name: string, option: string): Promise<void> {
+  await page.getByLabel(new RegExp(`^${name}`)).selectOption(option);
+}
+
 // A missing font file falls back silently to system-ui, so a flow fails instead of shooting the wrong font.
 async function requireInter(page: Page): Promise<void> {
   await page.evaluate(() => document.fonts.ready);
@@ -327,7 +332,26 @@ const flows: Record<string, TFlow> = {
     await page.getByText(text.noCardsYet).waitFor();
     await shot("deleted-all");
   },
-  // Searches by ID, combines Type and Tag, finds nothing, then clears all three.
+  // Filters Home's Session by Domain then Topic, then the Cards page the same way.
+  "tag-filters": async (page, shot) => {
+    const text = uiText.en;
+    await uploadExampleDeck(page);
+    await selectTag(page, text.domain, "Machine Learning");
+    await shot("home-domain");
+    await selectTag(page, text.topic, "Random Forest");
+    await shot("home-topic");
+    await page.getByRole("button", { name: text.startSession, exact: true }).click();
+    await waitForFirstCard(page, text);
+    await shot("session");
+    await goTo(page, text.cards);
+    await selectTag(page, text.domain, "Machine Learning");
+    await page.getByText(text.cardCountOf(4, 6), { exact: true }).waitFor();
+    await shot("cards-domain");
+    await selectTag(page, text.topic, "Decision Tree");
+    await page.getByText(text.cardCountOf(3, 6), { exact: true }).waitFor();
+    await shot("cards-topic");
+  },
+  // Searches by ID, combines Type and Topic, finds nothing, then clears all three.
   search: async (page, shot) => {
     const text = uiText.en;
     await uploadExampleDeck(page);
@@ -339,15 +363,15 @@ const flows: Record<string, TFlow> = {
     await search.fill("");
     // Not exact: a select's label name includes its option names.
     await page.getByLabel(text.type).selectOption("multiple_choice");
-    await page.getByLabel(text.tag).selectOption("Decision Tree");
+    await selectTag(page, text.topic, "Decision Tree");
     await page.getByText(text.cardCountOf(1, 6), { exact: true }).waitFor();
-    await shot("type-and-tag");
+    await shot("type-and-topic");
     await search.fill("zzz");
     await page.getByText(text.noMatchingCards, { exact: true }).waitFor();
     await shot("no-match");
     await search.fill("");
     await page.getByLabel(text.type).selectOption("");
-    await page.getByLabel(text.tag).selectOption("");
+    await selectTag(page, text.topic, "");
     await page.getByText(text.cardCountOf(6, 6), { exact: true }).waitFor();
     await shot("cleared");
   },

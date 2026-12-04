@@ -10,7 +10,8 @@ import { Header, type TPage } from "./Header";
 import { Home } from "./Home";
 import { Session } from "./Session";
 import { Settings } from "./Settings";
-import { allTags, pickCards } from "./session.helper";
+import { pickCards } from "./session.helper";
+import { anyTags, hasTags, tagOptions } from "./tag.filter.helper";
 import { Statistics } from "./Statistics";
 import {
   clearCards,
@@ -29,7 +30,7 @@ export function App() {
   const [report, setReport] = useState<TUploadReport | TReviewLogReport>();
   const [error, setError] = useState<string>();
   const [size, setSize] = useState(20);
-  const [tag, setTag] = useState("");
+  const [chosenTags, setChosenTags] = useState(anyTags);
   const [page, setPage] = useState<TPage>("home");
   const [session, setSession] = useState<{ id: number; cards: TCard[] }>();
   const [reviews, setReviews] = useState<TReview[]>();
@@ -110,10 +111,6 @@ export function App() {
     }
   }
 
-  const tags = allTags(cards);
-  // A picked tag can vanish when Cards are deleted or replaced; the select then shows "Any tag".
-  const pickedTag = tags.includes(tag) ? tag : "";
-
   // An empty Cards input gives NaN, so `size < 1` would let it through.
   const canStart = cards.length > 0 && size >= 1;
 
@@ -128,7 +125,12 @@ export function App() {
     return loadReviews().then((log) => {
       setSession({
         id: (session?.id ?? 0) + 1,
-        cards: pickCards(cards, log, size, pickedTag || undefined),
+        cards: pickCards(
+          // A chosen tag can vanish when Cards are deleted or replaced; tagOptions then sets it back to all.
+          cards.filter((card) => hasTags(card, tagOptions(cards, chosenTags).filter)),
+          log,
+          size,
+        ),
       });
       setPage("session");
     }, showError);
@@ -216,9 +218,9 @@ export function App() {
             cardCount={cards.length}
             size={size}
             onSize={setSize}
-            tags={tags}
-            tag={pickedTag}
-            onTag={setTag}
+            cards={cards}
+            tagFilter={chosenTags}
+            onTagFilter={setChosenTags}
             canStart={canStart}
             onStart={() => void startSession()}
             onStatistics={() => void openStatistics()}

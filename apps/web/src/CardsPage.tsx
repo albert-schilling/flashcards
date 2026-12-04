@@ -12,21 +12,22 @@ import { LanguageContext, useText, type TLanguage } from "./language.context";
 import { Modal } from "./Modal";
 import { PageHeading } from "./PageHeading";
 import { Select } from "./Select";
-import { allTags } from "./session.helper";
+import { TagFilter } from "./TagFilter";
+import { anyTags, hasTags, tagOptions, type TTagFilter } from "./tag.filter.helper";
 
 const cardTypes = ZCard.options.map((option) => option.shape.type.value);
 
-/** `query` (trimmed, any case) matches the title in `language`, the ID or a tag; "" means any for `type` and `tag`. */
+/** `query` (trimmed, any case) matches the title in `language`, the ID or a tag; "" means any for `type`, and for the domain and topic of `filter`. */
 function matches(
   card: TCard,
   query: string,
   type: string,
-  tag: string,
+  filter: TTagFilter,
   language: TLanguage,
 ): boolean {
   const tags = [...card.tags.domain, ...card.tags.topic];
   if (type !== "" && card.type !== type) return false;
-  if (tag !== "" && !tags.includes(tag)) return false;
+  if (!hasTags(card, filter)) return false;
   const needle = query.trim().toLowerCase();
   return [cardTitle(card, language), card.id, ...tags].some((value) =>
     value.toLowerCase().includes(needle),
@@ -60,11 +61,10 @@ export function CardsPage(props: {
   );
   const [query, setQuery] = useState("");
   const [type, setType] = useState("");
-  const [pickedTag, setPickedTag] = useState("");
-  const tags = allTags(props.cards);
+  const [chosenTags, setChosenTags] = useState(anyTags);
   // A tag that no Card has any more is dropped, so the list is not left empty by a filter the Learner can't see.
-  const tag = tags.includes(pickedTag) ? pickedTag : "";
-  const shown = props.cards.filter((card) => matches(card, query, type, tag, language));
+  const { filter } = tagOptions(props.cards, chosenTags);
+  const shown = props.cards.filter((card) => matches(card, query, type, filter, language));
 
   const openCard = props.cards.find((card) => card.id === openId);
   const confirmingCard = props.cards.find((card) => card.id === confirmingId);
@@ -113,7 +113,7 @@ export function CardsPage(props: {
       <div className="cards-layout">
         <section className="panel library-panel">
           <div className="library-toolbar">
-            <label className="field search-field">
+            <label className="field">
               {text.searchCards}
               <span className="search-input">
                 <Search size={18} aria-hidden="true" />
@@ -137,15 +137,7 @@ export function CardsPage(props: {
                 ))}
               </Select>
             </label>
-            <label className="field">
-              {text.tag}
-              <Select value={tag} onChange={(event) => setPickedTag(event.target.value)}>
-                <option value="">{text.anyTag}</option>
-                {tags.map((name) => (
-                  <option key={name}>{name}</option>
-                ))}
-              </Select>
-            </label>
+            <TagFilter cards={props.cards} filter={chosenTags} onFilter={setChosenTags} />
           </div>
           <div className="library-summary">
             <span>{text.cardCountOf(shown.length, props.cards.length)}</span>
@@ -156,7 +148,7 @@ export function CardsPage(props: {
             <EmptyState title={text.noMatchingCards} hint={text.tryAnotherFilter} />
           ) : (
             <CardList
-              key={JSON.stringify([query, type, tag])}
+              key={JSON.stringify([query, type, filter])}
               cards={shown}
               onOpen={setOpenId}
               onDelete={setConfirmingId}

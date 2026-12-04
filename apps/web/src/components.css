@@ -655,15 +655,10 @@
 
 /* A media query can't use a variable: --breakpoint-desktop */
 @media (min-width: 48rem) {
-  /* Not in the prototype, which has one row: search sits alone on the first row and Type and Tag share the second, so the Type select has room for its longest name. */
+  /* Not in the prototype, which has one row: two rows of two, Search and Type, then Domain and Topic, so the Type select has room for its longest name. */
   .library-toolbar {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-areas: "search search";
     align-items: end;
-  }
-
-  .search-field {
-    grid-area: search;
   }
 }
 
