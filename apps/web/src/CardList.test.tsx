@@ -4,7 +4,7 @@ import { qa } from "./test/cards.fixtures";
 import {
   deleteButton,
   listedIds,
-  pickTag,
+  pickDomain,
   pickType,
   renderCardsPage,
   rowButton,
@@ -136,7 +136,7 @@ it("once focus leaves it, a row far from the view goes from the list", () => {
 it.each([
   { by: "a search", filter: () => search("card") },
   { by: "a Type", filter: () => pickType("qa") },
-  { by: "a Tag", filter: () => pickTag("Machine Learning") },
+  { by: "a Domain", filter: () => pickDomain("Machine Learning") },
 ])("$by scrolls the list back to the top", ({ filter }) => {
   renderCardsPage(thousand);
   scrollToRow(500);

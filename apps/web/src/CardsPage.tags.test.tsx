@@ -1,0 +1,60 @@
+import { screen } from "@testing-library/react";
+import { expect, it } from "vitest";
+import { qa, tagged } from "./test/cards.fixtures";
+import {
+  domainSelect,
+  listedIds,
+  optionTexts,
+  pickDomain,
+  pickTopic,
+  renderCardsPage,
+  topicSelect,
+} from "./test/cards.page.helpers";
+
+/** a has two domains, so its topic Bias is under both; Physics has one topic. */
+const cards = [
+  tagged(qa("a", 1), ["Statistics", "Machine Learning"], ["Bias"]),
+  tagged(qa("b", 1), ["Statistics"], ["Regression"]),
+  tagged(qa("c", 1), ["Machine Learning"], ["Decision Tree"]),
+  tagged(qa("d", 1), ["Physics"], ["Optics"]),
+];
+
+it("choosing a Domain limits the Topic options and clears a chosen Topic it lacks", () => {
+  renderCardsPage(cards);
+  pickTopic("Decision Tree");
+  expect(listedIds()).toEqual(["c"]);
+  // A Topic never limits the Domain options.
+  expect(optionTexts(domainSelect())).toEqual([
+    "All domains",
+    "Machine Learning",
+    "Physics",
+    "Statistics",
+  ]);
+
+  pickDomain("Statistics");
+  expect(optionTexts(topicSelect())).toEqual(["All topics", "Bias", "Regression"]);
+  expect(topicSelect().value).toBe("");
+  expect(listedIds()).toEqual(["a", "b"]);
+
+  // Decision Tree is an option again, but stays cleared.
+  pickDomain("Machine Learning");
+  expect(optionTexts(topicSelect())).toEqual(["All topics", "Bias", "Decision Tree"]);
+  expect(topicSelect().value).toBe("");
+  expect(listedIds()).toEqual(["a", "c"]);
+
+  pickDomain("");
+  expect(topicSelect().value).toBe("");
+  expect(listedIds()).toEqual(["a", "b", "c", "d"]);
+  expect(screen.getByText("4 of 4 Cards")).toBeTruthy();
+});
+
+it("a Domain with one Topic offers All topics and that Topic, and chooses neither", () => {
+  renderCardsPage(cards);
+
+  pickDomain("Physics");
+
+  expect(optionTexts(topicSelect())).toEqual(["All topics", "Optics"]);
+  expect(topicSelect().value).toBe("");
+  expect(topicSelect().disabled).toBe(false);
+  expect(listedIds()).toEqual(["d"]);
+});

@@ -18,6 +18,7 @@ import {
   uploaded,
 } from "./test/app.helpers";
 import { multipleChoice, qa, tagged } from "./test/cards.fixtures";
+import { domainSelect, pickDomain, pickTopic, topicSelect } from "./test/cards.page.helpers";
 import { openPreview } from "./test/editor.helpers";
 
 it("reveals the answer, and Knew it appends a right Review", async () => {
@@ -194,18 +195,20 @@ it("shows an error when a Review of an option click can't be stored, and the Car
   await screen.findByText(/1 answered, 1 right/);
 });
 
-it("forgets a picked tag once no Card has it", async () => {
+it("forgets a chosen Domain and Topic once no Card has them", async () => {
   render(<App />);
   const regression = tagged(qa("reg", 1), ["Statistics"], ["Regression"]);
   await uploaded(regression, qa("ml.trees.depth", 1));
-  fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "Regression" } });
+  pickDomain("Statistics");
+  pickTopic("Regression");
 
   openCards();
   deleteFromRow("reg");
   await expectNotListed(regression);
   goHome();
 
-  expect(screen.getByLabelText<HTMLSelectElement>("Tag").value).toBe("");
+  expect(domainSelect().value).toBe("");
+  expect(topicSelect().value).toBe("");
   startSession();
   await answer();
   await screen.findByText(/1 answered, 1 right/);
@@ -233,10 +236,10 @@ async function uploadedWithA(...others: TCard[]) {
   await uploaded(tagged(qa("a", 1), ["Statistics"], ["Regression"]), ...others);
 }
 
-/** On Home, starts a Session of only Card a, picked by its tag. */
+/** On Home, starts a Session of only Card a, picked by its Topic. */
 async function startSessionOfA() {
   goHome();
-  fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "Regression" } });
+  pickTopic("Regression");
   startSession();
   await screen.findByText("What is a?");
 }

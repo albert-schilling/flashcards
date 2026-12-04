@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { allTags, pickCards, withinAllowedError } from "./session.helper";
-import { qa, review, tagged } from "./test/cards.fixtures";
+import { pickCards, withinAllowedError } from "./session.helper";
+import { qa, review } from "./test/cards.fixtures";
 
 const ids = (cards: { id: string }[]) => cards.map((card) => card.id).sort();
 
@@ -19,17 +19,6 @@ describe("withinAllowedError", () => {
     { answer: 5, allowedError: 0, given: 5.001, right: false },
   ])("$given for $answer ± $allowedError is right: $right", ({ given, right, ...card }) => {
     expect(withinAllowedError(given, card)).toBe(right);
-  });
-});
-
-describe("allTags", () => {
-  it("lists each tag once, sorted", () => {
-    const cards = [
-      tagged(qa("a", 1), ["Statistics"], ["Regression", "Bias"]),
-      tagged(qa("b", 1), ["Machine Learning"], ["Regression"]),
-    ];
-
-    expect(allTags(cards)).toEqual(["Bias", "Machine Learning", "Regression", "Statistics"]);
   });
 });
 
@@ -53,15 +42,5 @@ describe("pickCards", () => {
     ];
 
     expect(pickCards(cards, reviews, 2).map((card) => card.id)).toEqual(["e", "c"]);
-  });
-
-  it("keeps only Cards with the tag as domain or topic tag", () => {
-    const mixed = [
-      tagged(qa("domain", 1), ["Regression"], ["Bias"]),
-      tagged(qa("topic", 1), ["Statistics"], ["Regression"]),
-      tagged(qa("neither", 1), ["Statistics"], ["Bias"]),
-    ];
-
-    expect(ids(pickCards(mixed, [], 10, "Regression"))).toEqual(["domain", "topic"]);
   });
 });

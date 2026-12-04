@@ -17,6 +17,7 @@ import {
   uploaded,
 } from "./test/app.helpers";
 import { formula, qa, review, tagged } from "./test/cards.fixtures";
+import { domainSelect, pickDomain, pickTopic, topicSelect } from "./test/cards.page.helpers";
 import { languageSelect, openSettings } from "./test/settings.helpers";
 import { rows } from "./test/statistics.helpers";
 
@@ -84,7 +85,7 @@ it("the Cards page shows the Library heading and the Card count", async () => {
   expect(screen.queryByRole("button", { name: "Start Session" })).toBeNull();
 });
 
-it("the Cards page search, Type and Tag reset when the Learner leaves the page and comes back", async () => {
+it("the Cards page search, Type, Domain and Topic reset when the Learner leaves the page and comes back", async () => {
   render(<App />);
   await uploaded(
     tagged(qa("a", 1), ["Statistics"], ["Regression"]),
@@ -95,7 +96,8 @@ it("the Cards page search, Type and Tag reset when the Learner leaves the page a
     target: { value: "b" },
   });
   fireEvent.change(screen.getByLabelText("Type"), { target: { value: "formula" } });
-  fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "Decision Tree" } });
+  pickDomain("Machine Learning");
+  pickTopic("Decision Tree");
   expect(screen.getByText("1 of 2 Cards")).toBeTruthy();
 
   goHome();
@@ -103,7 +105,8 @@ it("the Cards page search, Type and Tag reset when the Learner leaves the page a
 
   expect(screen.getByRole<HTMLInputElement>("searchbox", { name: "Search Cards" }).value).toBe("");
   expect(screen.getByLabelText<HTMLSelectElement>("Type").value).toBe("");
-  expect(screen.getByLabelText<HTMLSelectElement>("Tag").value).toBe("");
+  expect(domainSelect().value).toBe("");
+  expect(topicSelect().value).toBe("");
   expect(screen.getByText("2 of 2 Cards")).toBeTruthy();
 });
 
@@ -189,14 +192,14 @@ it("disables the Session link with no Cards or with fewer than 1 Card, like Star
   expect(navLink("Session").disabled).toBe(true);
 });
 
-it("the Session link starts a Session with Home's Cards and Tag", async () => {
+it("the Session link starts a Session with Home's Cards and Topic", async () => {
   render(<App />);
   await uploaded(
     tagged(qa("reg-1", 1), ["Statistics"], ["Regression"]),
     tagged(qa("reg-2", 1), ["Statistics"], ["Regression"]),
     tagged(qa("other", 1), ["Statistics"], ["Bias"]),
   );
-  fireEvent.change(screen.getByLabelText("Tag"), { target: { value: "Regression" } });
+  pickTopic("Regression");
   fireEvent.change(screen.getByLabelText("Cards"), { target: { value: "1" } });
 
   goTo("Session");

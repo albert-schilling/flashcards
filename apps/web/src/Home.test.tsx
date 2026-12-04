@@ -1,7 +1,7 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import { App } from "./App";
-import { addReview } from "./storage";
+import { addReview, loadReviews } from "./storage";
 import {
   answer,
   blockStorage,
@@ -16,6 +16,13 @@ import {
   uploaded,
 } from "./test/app.helpers";
 import { qa, tagged } from "./test/cards.fixtures";
+import {
+  domainSelect,
+  optionTexts,
+  pickDomain,
+  pickTopic,
+  topicSelect,
+} from "./test/cards.page.helpers";
 import { home } from "./test/statistics.helpers";
 
 describe("start page", () => {
@@ -53,27 +60,50 @@ describe("Start Session", () => {
     await screen.findByText(/3 answered, 3 right/);
   });
 
-  it("starts a Session with only the Cards of the picked tag", async () => {
+  it("choosing a Domain limits the Topic options to its Cards' topics and clears a chosen Topic it lacks", async () => {
     render(<App />);
     await uploaded(
-      tagged(qa("reg-1", 1), ["Statistics"], ["Regression"]),
-      tagged(qa("reg-2", 1), ["Regression"], ["Bias"]),
-      tagged(qa("other", 1), ["Statistics"], ["Bias"]),
+      tagged(qa("a", 1), ["Statistics"], ["Regression"]),
+      tagged(qa("b", 1), ["Statistics", "Machine Learning"], ["Bias"]),
+      tagged(qa("c", 1), ["Machine Learning"], ["Decision Tree"]),
     );
-    const tag = screen.getByLabelText<HTMLSelectElement>("Tag");
-    expect(Array.from(tag.options, (option) => option.text)).toEqual([
-      "Any tag",
+    expect(optionTexts(domainSelect())).toEqual(["All domains", "Machine Learning", "Statistics"]);
+    expect(optionTexts(topicSelect())).toEqual([
+      "All topics",
       "Bias",
+      "Decision Tree",
       "Regression",
-      "Statistics",
     ]);
 
-    fireEvent.change(tag, { target: { value: "Regression" } });
+    pickTopic("Decision Tree");
+    pickDomain("Statistics");
+
+    expect(optionTexts(topicSelect())).toEqual(["All topics", "Bias", "Regression"]);
+    expect(topicSelect().value).toBe("");
+    pickDomain("");
+    expect(topicSelect().value).toBe("");
+  });
+
+  it("starts a Session with only the Cards of the chosen Domain and Topic", async () => {
+    render(<App />);
+    // Domain Statistics alone or Topic Regression alone would pick 3 Cards.
+    await uploaded(
+      tagged(qa("reg-1", 1), ["Statistics"], ["Regression"]),
+      tagged(qa("reg-2", 1), ["Statistics"], ["Regression"]),
+      tagged(qa("bias", 1), ["Statistics"], ["Bias"]),
+      tagged(qa("ml", 1), ["Machine Learning"], ["Regression"]),
+    );
+
+    pickDomain("Statistics");
+    pickTopic("Regression");
     startSession();
     await answer();
     await answer();
 
     await screen.findByText(/2 answered, 2 right/);
+    await waitFor(async () =>
+      expect((await loadReviews()).map((each) => each.cardId).sort()).toEqual(["reg-1", "reg-2"]),
+    );
   });
 
   it("a Session asks Cards never reviewed first, then those answered wrong", async () => {

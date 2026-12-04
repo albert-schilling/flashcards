@@ -15,6 +15,7 @@ import {
   uploaded,
 } from "./test/app.helpers";
 import { german, numeric, qa, review, trueFalse } from "./test/cards.fixtures";
+import { domainSelect, optionTexts, topicSelect } from "./test/cards.page.helpers";
 import { openSettings, pickLanguage, withBrowserLanguage } from "./test/settings.helpers";
 import { home, overview, rows } from "./test/statistics.helpers";
 
@@ -49,8 +50,8 @@ it("shows the start page and the Files panel in German once Deutsch is picked", 
   pickGerman();
 
   expect(screen.getByLabelText("Karten")).toBeTruthy();
-  const tag = screen.getByLabelText<HTMLSelectElement>("Tag");
-  expect(tag.options[0].text).toBe("Alle Tags");
+  expect(optionTexts(domainSelect("Fachgebiet"))[0]).toBe("Alle Fachgebiete");
+  expect(optionTexts(topicSelect("Thema"))[0]).toBe("Alle Themen");
   for (const name of ["Sitzung starten", "Statistik"]) {
     expect(home().getByRole("button", { name })).toBeTruthy();
   }

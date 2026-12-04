@@ -1,4 +1,4 @@
-// Renders the Cards page alone, with mock callbacks, and finds its rows, filters, Delete buttons, preview and editor.
+// Renders the Cards page alone, with mock callbacks, and finds its rows, filters (the Domain and Topic selects also on Home), Delete buttons, preview and editor.
 import type { TCard } from "@flashcards/cards";
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, vi, type Mock } from "vitest";
@@ -64,16 +64,29 @@ export function typeSelect(label = "Type") {
   return screen.getByLabelText<HTMLSelectElement>(label);
 }
 
-export function tagSelect() {
-  return screen.getByLabelText<HTMLSelectElement>("Tag");
+export function domainSelect(label = "Domain") {
+  return screen.getByLabelText<HTMLSelectElement>(label);
+}
+
+export function topicSelect(label = "Topic") {
+  return screen.getByLabelText<HTMLSelectElement>(label);
 }
 
 export function pickType(type: string) {
   fireEvent.change(typeSelect(), { target: { value: type } });
 }
 
-export function pickTag(tag: string) {
-  fireEvent.change(tagSelect(), { target: { value: tag } });
+export function pickDomain(domain: string) {
+  fireEvent.change(domainSelect(), { target: { value: domain } });
+}
+
+export function pickTopic(topic: string) {
+  fireEvent.change(topicSelect(), { target: { value: topic } });
+}
+
+/** The option texts of this select, in order. */
+export function optionTexts(select: HTMLSelectElement): string[] {
+  return [...select.options].map((option) => option.textContent!);
 }
 
 /** The texts a reader sees in this element, in order, one entry per text node. */
