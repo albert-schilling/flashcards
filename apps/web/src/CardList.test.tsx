@@ -1,6 +1,6 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
-import { qa } from "./test/cards.fixtures";
+import { qa, tagged } from "./test/cards.fixtures";
 import {
   deleteButton,
   listedIds,
@@ -142,6 +142,17 @@ it.each([
   scrollToRow(500);
 
   filter();
+
+  expect(screen.getByText("1000 of 1000 Cards")).toBeTruthy();
+  expect(listedIds()).toEqual(ids(1, 8));
+});
+
+it("a chosen Domain that no Card has any more scrolls the list back to the top", () => {
+  const { rerender } = renderCardsPage(thousand);
+  pickDomain("Machine Learning");
+  scrollToRow(500);
+
+  rerender(thousand.map((card) => tagged(card, ["Statistics"], card.tags.topic)));
 
   expect(screen.getByText("1000 of 1000 Cards")).toBeTruthy();
   expect(listedIds()).toEqual(ids(1, 8));

@@ -43,4 +43,14 @@ describe("pickCards", () => {
 
     expect(pickCards(cards, reviews, 2).map((card) => card.id)).toEqual(["e", "c"]);
   });
+
+  it("leaves the given Cards in their order", () => {
+    // With 20 Cards, a shuffle keeps the order by chance only once in 20! runs.
+    const many = Array.from({ length: 20 }, (_, i) => qa(`card-${i}`, 1));
+    const order = many.map((card) => card.id);
+
+    pickCards(many, [], 5);
+
+    expect(many.map((card) => card.id)).toEqual(order);
+  });
 });
