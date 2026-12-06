@@ -71,10 +71,10 @@ export type TFieldErrors = Partial<Record<TFormField, TFieldProblem>>;
 /** In the order the editor shows them. */
 export const textFields: Record<TEditableType, TTextKey[]> = {
   qa: ["question", "answer"],
-  cloze: ["text"],
-  true_false: ["statement"],
+  cloze: ["text", "explanation"],
+  true_false: ["statement", "explanation"],
   formula: ["name", "wordFormula", "readAloud", "example"],
-  numeric: ["question"],
+  numeric: ["question", "explanation"],
   multiple_choice: ["question", "explanation"],
 };
 
@@ -210,13 +210,13 @@ function tagList(tags: string): string[] {
     .filter(Boolean);
 }
 
+const optionalKeys: ReadonlySet<string> = new Set(["readAloud", "example", "latex", "unit"]);
+
 /** Fields the schema lets a Card leave out: empty ones are dropped instead of failing as empty. */
-export const optionalFields: ReadonlySet<string> = new Set([
-  "readAloud",
-  "example",
-  "latex",
-  "unit",
-]);
+export function isOptionalField(type: TEditableType, key: string): boolean {
+  // Only multiple_choice requires an explanation.
+  return optionalKeys.has(key) || (key === "explanation" && type !== "multiple_choice");
+}
 
 /** Fields that hold a number: the form keeps them as typed, and a blank one stays "" so the schema reports it as empty. */
 export const numberFields: ReadonlySet<string> = new Set(["answer", "allowedError"]);
@@ -230,26 +230,30 @@ function numbersIn(values: Record<string, string>): Record<string, string | numb
   );
 }
 
-/** Empty values are dropped with `skipEmpty` or when the field is optional. */
+/** Empty values are dropped when `optional` says so for the field. */
 function pickTexts<TKey extends string>(
   keys: TKey[],
   values: Record<TKey, string>,
-  skipEmpty: boolean,
+  optional: (key: TKey) => boolean,
 ) {
   const picked: Record<string, string> = {};
   for (const key of keys) {
     const value = values[key].trim();
-    if (value !== "" || !(skipEmpty || optionalFields.has(key))) picked[key] = value;
+    if (value !== "" || !optional(key)) picked[key] = value;
   }
   return picked;
 }
 
 function candidate(form: TCardForm, version: number, sourceIds: string[]) {
-  const german: Record<string, string | string[]> = pickTexts(textFields[form.type], form.de, true);
+  const german: Record<string, string | string[]> = pickTexts(
+    textFields[form.type],
+    form.de,
+    () => true,
+  );
   const english: Record<string, string | string[]> = pickTexts(
     textFields[form.type],
     form.en,
-    false,
+    (key) => isOptionalField(form.type, key),
   );
   if (form.type === "multiple_choice") {
     english.options = form.options.map((option) => option.en.trim());
@@ -265,7 +269,9 @@ function candidate(form: TCardForm, version: number, sourceIds: string[]) {
     ...(form.lesson.trim() !== "" && { lesson: form.lesson.trim() }),
     type: form.type,
     en: english,
-    ...numbersIn(pickTexts(bothFields[form.type], form.both, false)),
+    ...numbersIn(
+      pickTexts(bothFields[form.type], form.both, (key) => isOptionalField(form.type, key)),
+    ),
     ...(Object.keys(german).length > 0 && { translations: { de: german } }),
     ...(form.type === "true_false" && { answer: form.answer }),
     ...(form.type === "multiple_choice" && { answerIndex: form.answerIndex }),

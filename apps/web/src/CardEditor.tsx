@@ -8,7 +8,7 @@ import {
   formFromCard,
   idSource,
   numberFields,
-  optionalFields,
+  isOptionalField,
   suggestId,
   textFields,
   withoutOption,
@@ -139,7 +139,7 @@ export function CardEditor(props: {
             hint={
               key === "text"
                 ? text.clozeHint
-                : optionalFields.has(key)
+                : isOptionalField(typed.type, key)
                   ? text.optionalHint
                   : undefined
             }
@@ -176,7 +176,7 @@ export function CardEditor(props: {
             <Field
               key={key}
               label={labels[key]}
-              hint={optionalFields.has(key) ? text.optionalHint : undefined}
+              hint={isOptionalField(typed.type, key) ? text.optionalHint : undefined}
               problem={errors[key]}
               control={(controlProps) => (
                 <input
@@ -192,7 +192,7 @@ export function CardEditor(props: {
             <TextField
               key={key}
               label={labels[key]}
-              hint={optionalFields.has(key) ? text.optionalHint : undefined}
+              hint={isOptionalField(typed.type, key) ? text.optionalHint : undefined}
               problem={errors[key]}
               value={typed.both[key]}
               onChange={(value) => setBoth(key, value)}

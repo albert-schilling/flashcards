@@ -1182,7 +1182,8 @@
   color: var(--color-success-700);
 }
 
-.example {
+.example,
+.explanation {
   display: block;
   margin-top: var(--space-3);
   color: var(--color-ink-600);
