@@ -203,6 +203,13 @@ describe("cardFromForm", () => {
     expect(card).not.toHaveProperty("latex");
   });
 
+  it("leaves out an empty or blank lesson instead of failing", () => {
+    const card = made(form({ lesson: "  " }));
+
+    expect(card).not.toHaveProperty("lesson");
+    expect(ZCard.safeParse(card).success).toBe(true);
+  });
+
   it("leaves out the translations when every German field is empty or only spaces", () => {
     expect(made(form({ de: { question: "  " } }))).not.toHaveProperty("translations");
   });
@@ -347,7 +354,6 @@ describe("cardFromForm", () => {
       errors: { "tags.domain": "empty" },
     },
     { problem: "no topic tag", form: form({ topicTags: "" }), errors: { "tags.topic": "empty" } },
-    { problem: "an empty lesson", form: form({ lesson: " " }), errors: { lesson: "empty" } },
     { problem: "an empty ID", form: form({ id: "" }), errors: { id: "empty" } },
     {
       problem: "an ID that is not lowercase words",
@@ -371,7 +377,6 @@ describe("cardFromForm", () => {
   it("gives every wrong field its error at once", () => {
     expect(errors(formFromCard())).toEqual({
       id: "empty",
-      lesson: "empty",
       "tags.domain": "empty",
       "tags.topic": "empty",
       "en.question": "empty",
@@ -485,6 +490,12 @@ describe("formFromCard", () => {
       ],
       answerIndex: 0,
     });
+  });
+
+  it("holds an empty lesson for a Card without one", () => {
+    const { lesson: _lesson, ...card } = qa("ml.trees.leaf-mean", 2);
+
+    expect(formFromCard(card as TEditableCard).lesson).toBe("");
   });
 
   it("holds a multiple_choice Card's options as rows of both languages, and its right option, outside the texts", () => {

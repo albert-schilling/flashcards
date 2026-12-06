@@ -200,14 +200,13 @@ describe("validation", () => {
       "Answer",
       "Domain tags",
       "Topic tags",
-      "Lesson",
       "ID",
     ]);
     expect(screen.queryByText("Card saved.")).toBeNull();
     expect(screen.getByText("0 of 0 Cards")).toBeTruthy();
     // The ID follows the question, so it is fixed too.
     fill(dialog, "Question", "What is the leaf mean?");
-    expect(invalidFields(element)).toEqual(["Answer", "Domain tags", "Topic tags", "Lesson"]);
+    expect(invalidFields(element)).toEqual(["Answer", "Domain tags", "Topic tags"]);
     expect(fieldError(dialog.getByLabelText("Question"))).toBeNull();
   });
 
@@ -225,7 +224,6 @@ describe("validation", () => {
       "Formula",
       "Domain tags",
       "Topic tags",
-      "Lesson",
       "ID",
     ]);
     for (const field of ["Name", "Word formula", "Formula"]) {
@@ -249,7 +247,6 @@ describe("validation", () => {
       "Allowed error",
       "Domain tags",
       "Topic tags",
-      "Lesson",
       "ID",
     ]);
     expect(fieldError(dialog.getByLabelText("Answer"))).toBe("This field can't be empty.");
@@ -276,7 +273,6 @@ describe("validation", () => {
       "Option 2 (German)",
       "Domain tags",
       "Topic tags",
-      "Lesson",
       "ID",
     ]);
     for (const field of ["Option 1", "Option 2", "Option 2 (German)"]) {

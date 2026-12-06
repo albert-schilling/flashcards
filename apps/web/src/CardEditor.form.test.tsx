@@ -205,7 +205,6 @@ it("each field problem shows its own text: an empty field, a cloze without a gap
   fireEvent.change(editor.getByLabelText("Type"), { target: { value: "cloze" } });
   fillField(editor, "Text", "A leaf predicts the mean.");
   fillField(editor, "Domain tags", "Machine Learning");
-  fillField(editor, "Topic tags", "Decision Tree");
   fillField(editor, "ID", "Bad ID");
 
   fireEvent.click(editor.getByRole("button", { name: "Create Card" }));
@@ -213,7 +212,7 @@ it("each field problem shows its own text: an empty field, a cloze without a gap
   expect(described(editor.getByLabelText("Text")).at(-1)).toBe(
     "Add a gap in double braces, like {{gap}}.",
   );
-  expect(described(editor.getByLabelText("Lesson"))).toEqual(["This field can't be empty."]);
+  expect(described(editor.getByLabelText("Topic tags")).at(-1)).toBe("This field can't be empty.");
   expect(described(editor.getByLabelText("ID")).at(-1)).toBe(
     "Use lowercase words joined by dots or hyphens.",
   );
@@ -239,9 +238,9 @@ it("in German, the Card editor, its errors and the saved notice read in German",
   ]);
 
   fireEvent.click(editor.getByRole("button", { name: "Karte erstellen" }));
-  expect(described(editor.getByLabelText("Lektion"))).toEqual([
+  expect(described(editor.getByLabelText("Themen-Tags")).at(-1)).toBe(
     "Dieses Feld darf nicht leer sein.",
-  ]);
+  );
 
   fillField(editor, "Frage", "What is b?");
   fillField(editor, "Antwort", "B.");

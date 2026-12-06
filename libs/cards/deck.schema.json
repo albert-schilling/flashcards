@@ -109,7 +109,6 @@
               "version",
               "tags",
               "sourceIds",
-              "lesson",
               "type",
               "en"
             ],
@@ -237,7 +236,6 @@
               "version",
               "tags",
               "sourceIds",
-              "lesson",
               "type",
               "en",
               "answerIndex"
@@ -368,7 +366,6 @@
               "version",
               "tags",
               "sourceIds",
-              "lesson",
               "type",
               "en",
               "formula"
@@ -434,6 +431,10 @@
                   "question": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -448,6 +449,10 @@
                     "type": "object",
                     "properties": {
                       "question": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "explanation": {
                         "type": "string",
                         "minLength": 1
                       }
@@ -477,7 +482,6 @@
               "version",
               "tags",
               "sourceIds",
-              "lesson",
               "type",
               "en",
               "answer",
@@ -544,6 +548,10 @@
                   "text": {
                     "type": "string",
                     "pattern": "\\{\\{.+?\\}\\}"
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -560,6 +568,10 @@
                       "text": {
                         "type": "string",
                         "pattern": "\\{\\{.+?\\}\\}"
+                      },
+                      "explanation": {
+                        "type": "string",
+                        "minLength": 1
                       }
                     },
                     "additionalProperties": false
@@ -576,7 +588,6 @@
               "version",
               "tags",
               "sourceIds",
-              "lesson",
               "type",
               "en"
             ],
@@ -641,6 +652,10 @@
                   "statement": {
                     "type": "string",
                     "minLength": 1
+                  },
+                  "explanation": {
+                    "type": "string",
+                    "minLength": 1
                   }
                 },
                 "required": [
@@ -655,6 +670,10 @@
                     "type": "object",
                     "properties": {
                       "statement": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "explanation": {
                         "type": "string",
                         "minLength": 1
                       }
@@ -676,7 +695,6 @@
               "version",
               "tags",
               "sourceIds",
-              "lesson",
               "type",
               "en",
               "answer"

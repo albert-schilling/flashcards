@@ -180,7 +180,7 @@ export function formFromCard(card?: TEditableCard): TCardForm {
   return {
     type: card.type,
     id: card.id,
-    lesson: card.lesson,
+    lesson: card.lesson ?? "",
     domainTags: card.tags.domain.join(", "),
     topicTags: card.tags.topic.join(", "),
     en: textsOf(card.en),
@@ -262,7 +262,7 @@ function candidate(form: TCardForm, version: number, sourceIds: string[]) {
     version,
     tags: { domain: tagList(form.domainTags), topic: tagList(form.topicTags) },
     sourceIds,
-    lesson: form.lesson.trim(),
+    ...(form.lesson.trim() !== "" && { lesson: form.lesson.trim() }),
     type: form.type,
     en: english,
     ...numbersIn(pickTexts(bothFields[form.type], form.both, false)),

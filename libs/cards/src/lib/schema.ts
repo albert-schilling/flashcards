@@ -10,7 +10,7 @@ const shared = {
     topic: z.array(ZText).min(1),
   }),
   sourceIds: z.array(ZText),
-  lesson: ZText,
+  lesson: ZText.optional(),
 };
 
 /** Builds one Card type: `textShape` is the text to show, `fields` hold language-independent values. */
@@ -64,17 +64,21 @@ export const ZCardFormula = cardType(
 
 export const ZCardNumeric = cardType(
   "numeric",
-  { question: ZText },
+  { question: ZText, explanation: ZText.optional() },
   { answer: z.number(), allowedError: z.number().min(0), unit: ZText.optional() },
 );
 
 export const ZCardCloze = cardType(
   "cloze",
-  { text: z.string().regex(/\{\{.+?\}\}/, "needs a {{gap}}") },
+  { text: z.string().regex(/\{\{.+?\}\}/, "needs a {{gap}}"), explanation: ZText.optional() },
   {},
 );
 
-export const ZCardTrueFalse = cardType("true_false", { statement: ZText }, { answer: z.boolean() });
+export const ZCardTrueFalse = cardType(
+  "true_false",
+  { statement: ZText, explanation: ZText.optional() },
+  { answer: z.boolean() },
+);
 
 /** One Card. Text to show is in `en`; `translations.de`, if present, has the same fields in German, any of which may be missing and then falls back to English. */
 export const ZCard = z.discriminatedUnion("type", [

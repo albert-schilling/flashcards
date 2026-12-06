@@ -59,6 +59,25 @@ const cloze = {
   translations: { de: { text: "Ein tieferer Baum hat {{höhere}} Varianz." } },
 };
 
+const trueFalse = {
+  ...shared,
+  id: "ml.trees.greedy",
+  type: "true_false",
+  en: { statement: "A tree picks each split greedily." },
+  answer: true,
+  translations: { de: { statement: "Ein Baum wählt jeden Split gierig." } },
+};
+
+const numeric = {
+  ...shared,
+  id: "ml.trees.gini-half",
+  type: "numeric",
+  en: { question: "What is the Gini impurity of a 50/50 node?" },
+  answer: 0.5,
+  allowedError: 0.01,
+  translations: { de: { question: "Wie groß ist die Gini-Unreinheit eines 50/50-Knotens?" } },
+};
+
 function issuePaths(result: { error?: { issues: { path: PropertyKey[] }[] } }) {
   return result.error?.issues.map((issue) => issue.path) ?? [];
 }
@@ -70,6 +89,27 @@ describe("ZCard", () => {
     expect(ZCard.safeParse(card).success).toBe(true);
   });
 
+  it("accepts a Card with no lesson", () => {
+    const { lesson: _lesson, ...card } = qa;
+
+    expect(ZCard.safeParse(card).success).toBe(true);
+  });
+
+  it.each([
+    ["true_false", trueFalse],
+    ["numeric", numeric],
+    ["cloze", cloze],
+  ])("accepts a %s Card with an explanation in both languages, and without one", (_type, card) => {
+    const explained = {
+      ...card,
+      en: { ...card.en, explanation: "Why this is the answer." },
+      translations: { de: { ...card.translations.de, explanation: "Warum das die Antwort ist." } },
+    };
+
+    expect(ZCard.safeParse(explained).success).toBe(true);
+    expect(ZCard.safeParse(card).success).toBe(true);
+  });
+
   it("accepts a Card with no translations", () => {
     const { translations: _translations, ...card } = multipleChoice;
 
@@ -78,7 +118,7 @@ describe("ZCard", () => {
 
   it.each([
     ["an unknown type", { ...qa, type: "essay" }, ["type"]],
-    ["no lesson", { ...qa, lesson: undefined }, ["lesson"]],
+    ["an empty lesson", { ...qa, lesson: "" }, ["lesson"]],
     ["an ID with spaces", { ...qa, id: "ml.trees.leaf mean" }, ["id"]],
     ["an ID with capitals", { ...qa, id: "ml.trees.Leaf-Mean" }, ["id"]],
     ["version 0", { ...qa, version: 0 }, ["version"]],
@@ -104,6 +144,11 @@ describe("ZCard", () => {
       "a cloze with an empty gap",
       { ...cloze, en: { text: "A deeper tree has {{}} variance." } },
       ["en", "text"],
+    ],
+    [
+      "an empty true_false explanation",
+      { ...trueFalse, en: { ...trueFalse.en, explanation: "" } },
+      ["en", "explanation"],
     ],
     ["answerIndex past the last option", { ...multipleChoice, answerIndex: 2 }, ["answerIndex"]],
     [
