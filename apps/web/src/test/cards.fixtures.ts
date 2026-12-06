@@ -112,6 +112,14 @@ export function german<T extends TCard>(card: T, de: NonNullable<T["translations
   return { ...card, translations: { de } };
 }
 
+/** The Card with this English explanation. */
+export function explained<T extends TCardTrueFalse | TCardNumeric | TCardCloze>(
+  card: T,
+  explanation: string,
+): T {
+  return { ...card, en: { ...card.en, explanation } };
+}
+
 /** The Card with these domain and topic tags. */
 export function tagged<T extends TCard>(card: T, domain: string[], topic: string[]): T {
   return { ...card, tags: { domain, topic } };
