@@ -64,10 +64,18 @@
       "tags": { "domain": ["Statistics"], "topic": ["Mean"] },
       "sourceIds": [],
       "lesson": "lesson-02",
-      "en": { "question": "What is the mean of 2, 4 and 9?" },
+      "en": {
+        "question": "What is the mean of 2, 4 and 9?",
+        "explanation": "The sum 15 divided by 3 values."
+      },
       "answer": 5,
       "allowedError": 0.01,
-      "translations": { "de": { "question": "Was ist der Mittelwert von 2, 4 und 9?" } }
+      "translations": {
+        "de": {
+          "question": "Was ist der Mittelwert von 2, 4 und 9?",
+          "explanation": "Die Summe 15 geteilt durch 3 Werte."
+        }
+      }
     },
     {
       "id": "ml.trees.depth",
@@ -76,8 +84,16 @@
       "tags": { "domain": ["Machine Learning"], "topic": ["Decision Tree"] },
       "sourceIds": [],
       "lesson": "lesson-04",
-      "en": { "text": "A deeper tree has {{higher}} variance." },
-      "translations": { "de": { "text": "Ein tieferer Baum hat {{höhere}} Varianz." } }
+      "en": {
+        "text": "A deeper tree has {{higher}} variance.",
+        "explanation": "It fits the training data more closely."
+      },
+      "translations": {
+        "de": {
+          "text": "Ein tieferer Baum hat {{höhere}} Varianz.",
+          "explanation": "Er passt sich den Trainingsdaten enger an."
+        }
+      }
     },
     {
       "id": "ml.forest.bagging",
@@ -86,9 +102,17 @@
       "tags": { "domain": ["Machine Learning"], "topic": ["Random Forest"] },
       "sourceIds": [],
       "lesson": "lesson-05",
-      "en": { "statement": "A random forest averages many trees." },
+      "en": {
+        "statement": "A random forest averages many trees.",
+        "explanation": "Averaging lowers the variance of single trees."
+      },
       "answer": true,
-      "translations": { "de": { "statement": "Ein Random Forest mittelt viele Bäume." } }
+      "translations": {
+        "de": {
+          "statement": "Ein Random Forest mittelt viele Bäume.",
+          "explanation": "Das Mitteln senkt die Varianz einzelner Bäume."
+        }
+      }
     }
   ]
 }

@@ -1,3 +1,4 @@
+// Builds Cards of each type and Reviews for tests, and adds German texts, an explanation or tags to a Card.
 import type {
   TCard,
   TCardCloze,
@@ -110,6 +111,14 @@ export function review(
 /** The Card with this German translation. */
 export function german<T extends TCard>(card: T, de: NonNullable<T["translations"]>["de"]): T {
   return { ...card, translations: { de } };
+}
+
+/** The Card with this English explanation. */
+export function explained<T extends TCardTrueFalse | TCardNumeric | TCardCloze>(
+  card: T,
+  explanation: string,
+): T {
+  return { ...card, en: { ...card.en, explanation } };
 }
 
 /** The Card with these domain and topic tags. */

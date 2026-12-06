@@ -180,6 +180,26 @@ describe("ZDeck", () => {
     expect(example.$schema).toBe("./deck.schema.json");
   });
 
+  it("the example Deck's true_false, numeric and cloze Cards have an English and a German explanation, so the screenshots show them", () => {
+    const exampleUrl = new URL("../../example-deck.json", import.meta.url);
+    const deck = ZDeck.parse(JSON.parse(readFileSync(exampleUrl, "utf8")));
+
+    const explained = deck.cards.flatMap((card) =>
+      card.type === "true_false" || card.type === "numeric" || card.type === "cloze"
+        ? [
+            {
+              type: card.type,
+              en: Boolean(card.en.explanation),
+              de: Boolean(card.translations?.de?.explanation),
+            },
+          ]
+        : [],
+    );
+
+    expect(explained.map((card) => card.type).sort()).toEqual(["cloze", "numeric", "true_false"]);
+    expect(explained.filter((card) => !card.en || !card.de)).toEqual([]);
+  });
+
   it("accepts a Deck with no Cards", () => {
     expect(ZDeck.safeParse({ cards: [] }).success).toBe(true);
   });

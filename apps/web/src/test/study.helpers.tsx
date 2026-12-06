@@ -26,7 +26,7 @@ export function clickOption(article: HTMLElement, name: string) {
 
 export function checkNumber(article: HTMLElement, value: string) {
   fireEvent.change(within(article).getByRole("spinbutton"), { target: { value } });
-  fireEvent.click(within(article).getByRole("button", { name: "Check" }));
+  fireEvent.click(within(article).getByRole("button", { name: /^(Check|Prüfen)$/ }));
 }
 
 /** Whether the first icon in this element is this one, whatever its size. */

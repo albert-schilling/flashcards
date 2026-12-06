@@ -73,13 +73,22 @@ it("the editor shows the picked type's fields, then its German fields, tags, Les
   fill(dialog, "Question", "What is the leaf mean?");
 
   pickCardType(dialog, "cloze");
-  expect(fieldLabels(element)).toEqual(["Type", "Text", "Text (German)", ...shared]);
+  expect(fieldLabels(element)).toEqual([
+    "Type",
+    "Text",
+    "Explanation",
+    "Text (German)",
+    "Explanation (German)",
+    ...shared,
+  ]);
   pickCardType(dialog, "true_false");
   expect(fieldLabels(element)).toEqual([
     "Type",
     "Statement",
+    "Explanation",
     "Answer",
     "Statement (German)",
+    "Explanation (German)",
     ...shared,
   ]);
   expect(dialog.getByLabelText("Answer").tagName).toBe("SELECT");
@@ -105,10 +114,12 @@ it("the editor shows the picked type's fields, then its German fields, tags, Les
   expect(fieldLabels(element)).toEqual([
     "Type",
     "Question",
+    "Explanation",
     "Answer",
     "Allowed error",
     "Unit",
     "Question (German)",
+    "Explanation (German)",
     ...shared,
   ]);
   fill(dialog, "Answer", "9.81");
