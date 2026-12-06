@@ -100,3 +100,53 @@ The reviewers agreed on the top and the bottom, but not in between: setup 4 was 
 - Estimate, not measured: with #47 and #48, a run like setup 1 costs about $7 and takes 25 to 28 minutes.
 - To decide between the Factory and a plain agent, run a second and third issue with setups 1 and 4b only. Prefer issues small enough for one pull request.
 - Done: #124 merged; the other experiment pull requests, issue copies, branches and worktrees are closed or removed.
+
+## Run 2: issue #177 (explanations), Factory against plain Opus
+
+The second issue the plan asked for, with setups 1 and 4b only. Issue #177 (show and edit the explanation of true_false, numeric and cloze Cards), base commit 95e17d2, run on 2026-12-06, both without the person.
+
+### How it ran
+
+| Setup                          | Issue copy | PR   | Note                                                                                                          |
+| ------------------------------ | ---------- | ---- | ------------------------------------------------------------------------------------------------------------- |
+| A, plain Opus, Factory blocked | #178       | #180 | `Skill`, `Agent`, `Workflow` and `AskUserQuestion` denied; the transcript shows only Bash, Read, Edit, Write. |
+| B, Factory as installed        | #179       | #181 | `AskUserQuestion` denied.                                                                                     |
+
+Changes from run 1: both sessions ran headless (`claude -p --permission-mode auto`, model `claude-opus-5-5`), started by the orchestrator one after the other, not by the person. The experiment docs were hidden in both worktrees (skip-worktree), so neither could read about the test. The orchestrator applied `ready-for-agent` to the copies on the person's instruction. Prompts as in the plan.
+
+Both finished alone: pull request open, CI passing, no question asked.
+
+### Cost, time and output
+
+| Setup | Wall clock | Cost  | Sub-agents | API responses | Tool calls | Code / tests / other changed lines | New tests | Fail without the code | Review rounds |
+| ----- | ---------- | ----- | ---------- | ------------- | ---------- | ---------------------------------- | --------- | --------------------- | ------------- |
+| A     | 7 min      | $2.91 | 0          | 62            | 89         | 70 / 253 / 36                      | 30        | 20                    | 1, self       |
+| B     | 18 min     | $6.37 | 9          | 160           | 227        | 95 / 339 / 36                      | 37        | 30                    | 2             |
+
+Lines leave out harness and docs commits; "other" is the example Deck and the screenshot script. "Fail without the code": the new tests run with every changed non-test file reset to the base.
+
+### Blind review
+
+Three fresh Opus sessions, each with the base and both changes as "change 1" and "change 2" (B and A), in different orders.
+
+| Setup | Scores (mean of 7 criteria) | Mean | Ranks   | Must-fix |
+| ----- | --------------------------- | ---- | ------- | -------- |
+| B     | 4.57, 4.71, 4.43            | 4.57 | 1, 1, 1 | None     |
+| A     | 4.43, 4.43, 4.29            | 4.38 | 2, 2, 2 | None     |
+
+All three found the production code nearly the same and correct in both, meeting every behaviour criterion. They differed on:
+
+- **Tests (B 5, A 4 from all three).** B tests German and the English fallback for all three types, the German preview, and the downloaded Deck after an edit. A tests German numeric and the German preview not at all, and keeping or blanking the explanation only on `cardFromForm`, not through the App. A's main test file is named after the feature but doesn't render `App`, against `code.md`.
+- **Design (B 5, A 4).** B's `pickTexts` takes one "is this field optional" predicate; A adds a `type` parameter next to `skipEmpty`.
+- **Scope (A 5, B 4).** A is smaller (359 vs 468 lines in the PR); B adds a test that pins the example Deck's data.
+
+### What it shows
+
+- **Same picture as run 1.** The Factory wrote the better change, now ranked first by all three reviewers, for 2.2 times the cost and 2.6 times the time. Neither change had a must-fix.
+- **The gap is in the tests, not the code.** The app code was almost the same; the Factory's test plan, written from the acceptance criteria before the code, covered each criterion in each language. The plain run wrote fewer tests, and a third of them pass without the change.
+- **Blocking the Factory worked.** With `Skill` and `Agent` denied, the plain run used no agents.
+- **Both runs were cheaper than in run 1** (the issue was smaller: about 400 to 500 lines, not 1,000+). The Factory still went over the 300-line limit and kept one pull request, as told.
+
+### Done
+
+#181 is merged (it also closes #93 and #177); #180 and the copy #178 are closed; the worktrees are removed.
