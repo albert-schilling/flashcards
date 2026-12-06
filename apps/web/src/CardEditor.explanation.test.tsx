@@ -90,13 +90,13 @@ it.each(types)(
 );
 
 it.each(types)(
-  "Edit on a $type Card that empties both Explanations saves it without one",
+  "Edit on a $type Card that blanks the Explanation and empties the German one saves it without either",
   async ({ card }) => {
     render(<App />);
     await uploaded(withExplanations(card));
     const dialog = openEdit(card.id);
 
-    fill(dialog, "Explanation", "");
+    fill(dialog, "Explanation", "  ");
     fill(dialog, "Explanation (German)", "");
     const preview = await saveChanges(dialog);
 
