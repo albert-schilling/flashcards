@@ -10,6 +10,7 @@ export function CardNumeric(props: {
   answer: number;
   allowedError: number;
   unit?: string;
+  explanation?: string;
   onAnswer: (right: boolean) => void;
   onNext: () => void;
 }) {
@@ -55,6 +56,7 @@ export function CardNumeric(props: {
         <CardVerdict
           right={right}
           answer={props.unit ? `${props.answer} ${props.unit}` : String(props.answer)}
+          explanation={props.explanation}
         />
       )}
     </StudyCard>

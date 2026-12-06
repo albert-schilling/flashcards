@@ -49,14 +49,24 @@ export function cardAnswer(card: TCard, language: TLanguage): string[] {
         ? [shown.en.wordFormula, shown.formula, shown.en.example]
         : [shown.en.wordFormula, shown.formula];
     case "cloze":
-      return [shown.en.text.replaceAll(gap, "$1")];
+      return withExplanation(shown.en.text.replaceAll(gap, "$1"), shown.en.explanation);
     case "multiple_choice":
       return [shown.en.options[shown.answerIndex], shown.en.explanation];
     case "true_false":
-      return [shown.answer ? uiText[language].true : uiText[language].false];
+      return withExplanation(
+        shown.answer ? uiText[language].true : uiText[language].false,
+        shown.en.explanation,
+      );
     case "numeric":
-      return [shown.unit ? `${shown.answer} ${shown.unit}` : String(shown.answer)];
+      return withExplanation(
+        shown.unit ? `${shown.answer} ${shown.unit}` : String(shown.answer),
+        shown.en.explanation,
+      );
   }
+}
+
+function withExplanation(answer: string, explanation?: string): string[] {
+  return explanation ? [answer, explanation] : [answer];
 }
 
 // The cloze answer: the text with every gap word marked. React nodes, never HTML, because Deck text is uploaded.
@@ -109,7 +119,12 @@ export function CardView(props: {
       return (
         <CardReveal
           frame={frame(withGapsBlank(card.en.text))}
-          answer={<p>{clozeAnswer(card.en.text)}</p>}
+          answer={
+            <>
+              <p>{clozeAnswer(card.en.text)}</p>
+              {card.en.explanation && <span className="explanation">{card.en.explanation}</span>}
+            </>
+          }
           onGrade={grade}
         />
       );
@@ -130,6 +145,7 @@ export function CardView(props: {
           frame={frame(card.en.statement)}
           options={[text.true, text.false]}
           answerIndex={card.answer ? 0 : 1}
+          explanation={card.en.explanation}
           onAnswer={props.onAnswer}
           onNext={props.onNext}
         />
@@ -141,6 +157,7 @@ export function CardView(props: {
           answer={card.answer}
           allowedError={card.allowedError}
           unit={card.unit}
+          explanation={card.en.explanation}
           onAnswer={props.onAnswer}
           onNext={props.onNext}
         />

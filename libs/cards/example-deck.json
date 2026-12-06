@@ -64,10 +64,18 @@
       "tags": { "domain": ["Statistics"], "topic": ["Mean"] },
       "sourceIds": [],
       "lesson": "lesson-02",
-      "en": { "question": "What is the mean of 2, 4 and 9?" },
+      "en": {
+        "question": "What is the mean of 2, 4 and 9?",
+        "explanation": "(2 + 4 + 9) / 3 = 5."
+      },
       "answer": 5,
       "allowedError": 0.01,
-      "translations": { "de": { "question": "Was ist der Mittelwert von 2, 4 und 9?" } }
+      "translations": {
+        "de": {
+          "question": "Was ist der Mittelwert von 2, 4 und 9?",
+          "explanation": "(2 + 4 + 9) / 3 = 5."
+        }
+      }
     },
     {
       "id": "ml.trees.depth",
@@ -76,8 +84,16 @@
       "tags": { "domain": ["Machine Learning"], "topic": ["Decision Tree"] },
       "sourceIds": [],
       "lesson": "lesson-04",
-      "en": { "text": "A deeper tree has {{higher}} variance." },
-      "translations": { "de": { "text": "Ein tieferer Baum hat {{höhere}} Varianz." } }
+      "en": {
+        "text": "A deeper tree has {{higher}} variance.",
+        "explanation": "It fits the training data more closely."
+      },
+      "translations": {
+        "de": {
+          "text": "Ein tieferer Baum hat {{höhere}} Varianz.",
+          "explanation": "Er passt sich enger an die Trainingsdaten an."
+        }
+      }
     },
     {
       "id": "ml.forest.bagging",
@@ -86,9 +102,17 @@
       "tags": { "domain": ["Machine Learning"], "topic": ["Random Forest"] },
       "sourceIds": [],
       "lesson": "lesson-05",
-      "en": { "statement": "A random forest averages many trees." },
+      "en": {
+        "statement": "A random forest averages many trees.",
+        "explanation": "Each tree learns from a bootstrap sample; the forest averages their predictions."
+      },
       "answer": true,
-      "translations": { "de": { "statement": "Ein Random Forest mittelt viele Bäume." } }
+      "translations": {
+        "de": {
+          "statement": "Ein Random Forest mittelt viele Bäume.",
+          "explanation": "Jeder Baum lernt aus einer Bootstrap-Stichprobe; der Wald mittelt ihre Vorhersagen."
+        }
+      }
     }
   ]
 }
