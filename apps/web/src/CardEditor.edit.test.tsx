@@ -1,17 +1,10 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { expect, it } from "vitest";
 import { App } from "./App";
-import { answer, expectListed, goTo, openCards, startSession, uploaded } from "./test/app.helpers";
+import { answer, expectListed, goTo, startSession, uploaded } from "./test/app.helpers";
 import { fullFormula, german, multipleChoice, numeric, qa, tagged } from "./test/cards.fixtures";
-import { editor, expectSaved, fieldValue, fill, openPreview } from "./test/editor.helpers";
+import { expectSaved, fieldValue, fill, openEdit, openPreview } from "./test/editor.helpers";
 import { overview } from "./test/statistics.helpers";
-
-/** Opens this Card's preview on the Cards page and presses Edit there. */
-function openEdit(id: string) {
-  openCards();
-  fireEvent.click(openPreview(id).getByRole("button", { name: "Edit" }));
-  return editor("Edit Card");
-}
 
 const edited = german(
   tagged(qa("ml.trees.leaf-mean", 1), ["Machine Learning", "Statistics"], ["Decision Tree"]),

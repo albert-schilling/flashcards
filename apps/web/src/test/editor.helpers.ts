@@ -1,4 +1,4 @@
-// Opens the Card editor and a Card's preview in the App, fills and reads the editor's fields, and lists the Cards it creates.
+// Opens the Card editor (to create or edit a Card) and a Card's preview in the App, fills and reads the editor's fields, and lists the Cards it creates.
 import {
   fireEvent,
   screen,
@@ -56,6 +56,13 @@ export function openPreview(id: string) {
     .find((button) => button !== remove)!;
   fireEvent.click(row);
   return within(screen.getByRole("dialog", { name: "Card preview" }));
+}
+
+/** Opens this Card's preview on the Cards page and presses Edit there. */
+export function openEdit(id: string) {
+  openCards();
+  fireEvent.click(openPreview(id).getByRole("button", { name: "Edit" }));
+  return editor("Edit Card");
 }
 
 export async function expectSaved() {
