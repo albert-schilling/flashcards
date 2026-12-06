@@ -212,9 +212,8 @@ function tagList(tags: string): string[] {
 
 const optionalKeys: ReadonlySet<string> = new Set(["readAloud", "example", "latex", "unit"]);
 
-/** Fields the schema lets a Card leave out: empty ones are dropped instead of failing as empty. */
+/** Whether the schema lets a Card of this type leave out the field: an empty one is dropped instead of failing as empty. */
 export function isOptionalField(type: TEditableType, key: string): boolean {
-  // Only multiple_choice requires an explanation.
   return optionalKeys.has(key) || (key === "explanation" && type !== "multiple_choice");
 }
 

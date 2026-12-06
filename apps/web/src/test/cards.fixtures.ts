@@ -1,3 +1,4 @@
+// Builds Cards of each type and Reviews for tests, and adds German texts, an explanation or tags to a Card.
 import type {
   TCard,
   TCardCloze,
