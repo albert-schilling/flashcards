@@ -184,3 +184,4 @@ One row for each pull request the Factory opens, added in its retro and updated 
 | #162 | #158  | medium    | 1 / 1             | 2             | 5              | none                |
 | #169 | #165  | medium    | 1 / 3             | 2             | 10             | none                |
 | #175 | #174  | medium    | 1 / 1             | 2             | 10             | none                |
+| #180 | #178  | medium    | 0 / 0             | 1             | 0              | none                |
