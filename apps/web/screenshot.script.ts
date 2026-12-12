@@ -180,7 +180,7 @@ async function showLongStatistics(page: Page, shot: (name: string) => Promise<vo
         // The Domain tags table has one row, so it fits its box and renders all of it.
         if (box.scrollHeight <= box.clientHeight) return false;
         const total = Number(box.querySelector("table")!.getAttribute("aria-rowcount")) - 1;
-        return box.querySelectorAll("tbody tr:not([aria-hidden])").length >= total;
+        return box.querySelectorAll("tbody tr:not(.spacer-row)").length >= total;
       }).length,
     };
   });
