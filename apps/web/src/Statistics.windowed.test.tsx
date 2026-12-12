@@ -39,13 +39,10 @@ function rendered(name: string): string[] {
     .map((cells) => cells[0]!);
 }
 
-/** The heights of the rows hidden from assistive technology that stand in for the rows left out, top first. */
+/** The heights of the spacer rows, which stand in for the rows left out, top first. */
 function spacerHeights(name: string): string[] {
   const table = screen.getByRole("table", { name });
-  return Array.from(
-    table.querySelectorAll<HTMLElement>('tr[aria-hidden="true"]'),
-    (row) => row.style.height,
-  );
+  return Array.from(table.querySelectorAll<HTMLElement>(".spacer-row"), (row) => row.style.height);
 }
 
 /** Scrolls the scroll box of the table with this name to this many pixels from its top, as the browser does. */
@@ -100,7 +97,7 @@ it("the Domain tags table scrolled to row 500 knows each row's place, and its sp
   expect(within(table).getAllByRole("row")[0]!.getAttribute("aria-rowindex")).toBe("1");
   const row = within(table).getByRole("rowheader", { name: "domain-0501" }).closest("tr")!;
   expect(row.getAttribute("aria-rowindex")).toBe("502");
-  const spacerCells = table.querySelectorAll<HTMLTableCellElement>('tr[aria-hidden="true"] td');
+  const spacerCells = table.querySelectorAll<HTMLTableCellElement>(".spacer-row td");
   expect(Array.from(spacerCells, (cell) => cell.colSpan)).toEqual([4, 4]);
 });
 
