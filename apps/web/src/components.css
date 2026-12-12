@@ -1403,7 +1403,8 @@
 }
 
 .table-scroll {
-  overflow-x: auto;
+  max-height: var(--virtual-list-height);
+  overflow: auto;
 }
 
 table {
@@ -1421,12 +1422,28 @@ td {
 }
 
 thead th {
+  position: sticky;
+  top: 0;
   background: var(--color-surface-muted);
   color: var(--color-ink-600);
   font-size: var(--font-size-xs);
   font-weight: var(--font-weight-bold);
   letter-spacing: var(--letter-spacing-eyebrow);
   text-transform: uppercase;
+}
+
+tbody tr {
+  height: var(--table-row-height);
+}
+
+tbody th,
+tbody td {
+  white-space: nowrap;
+}
+
+.spacer-row td {
+  padding: var(--space-0);
+  border-bottom: none;
 }
 
 tbody th {
