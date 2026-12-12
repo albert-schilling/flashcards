@@ -4,17 +4,19 @@ import { IDBFactory } from "fake-indexeddb";
 import { afterEach, beforeEach } from "vitest";
 import tokensCss from "./tokens.css?raw";
 
-// The Card list reads its row height from the tokens, as in the browser: 6.5rem, 104 px.
+// The Card list and the Statistics tables read their row heights from the tokens, as in the browser: 104 px and 56 px.
 const tokens = document.createElement("style");
 tokens.textContent = tokensCss;
 document.head.append(tokens);
 
-// jsdom lays nothing out, so every clientHeight is 0 and the windowed Card list would show no row.
-// Its scroll box gets the height of --virtual-list-height (29.25rem, 468 px), so it shows 4.5 rows as in the browser.
+// jsdom lays nothing out, so every clientHeight is 0 and a windowed list or table would show no row.
+// Their scroll boxes get the height of --virtual-list-height (29.25rem, 468 px), as in the browser.
 Object.defineProperty(HTMLElement.prototype, "clientHeight", {
   configurable: true,
   get(this: HTMLElement) {
-    return this.classList.contains("virtual-list") ? 468 : 0;
+    const windowed =
+      this.classList.contains("virtual-list") || this.classList.contains("table-scroll");
+    return windowed ? 468 : 0;
   },
 });
 
