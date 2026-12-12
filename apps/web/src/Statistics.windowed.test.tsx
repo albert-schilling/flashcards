@@ -42,10 +42,10 @@ function rendered(name: string): string[] {
 /** The heights of the rows hidden from assistive technology that stand in for the rows left out, top first. */
 function spacerHeights(name: string): string[] {
   const table = screen.getByRole("table", { name });
-  return Array.from(table.querySelectorAll<HTMLElement>('tr[aria-hidden="true"]'), (row) => {
-    // The height may sit on the row or on its one cell.
-    return row.style.height || row.querySelector<HTMLElement>("td")!.style.height;
-  });
+  return Array.from(
+    table.querySelectorAll<HTMLElement>('tr[aria-hidden="true"]'),
+    (row) => row.style.height,
+  );
 }
 
 /** Scrolls the scroll box of the table with this name to this many pixels from its top, as the browser does. */
