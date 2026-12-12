@@ -90,6 +90,36 @@ it("the Cards table scrolled to row 500 renders the rows there, keeps its header
   expect(row.getAttribute("aria-rowindex")).toBe("502");
 });
 
+it("the Domain tags table scrolled to row 500 knows each row's place, and its spacers span every column", () => {
+  renderStatistics();
+
+  scrollTableTo("Domain tags", 500 * ROW_HEIGHT);
+
+  const table = screen.getByRole("table", { name: "Domain tags" });
+  expect(table.getAttribute("aria-rowcount")).toBe("1001");
+  expect(within(table).getAllByRole("row")[0]!.getAttribute("aria-rowindex")).toBe("1");
+  const row = within(table).getByRole("rowheader", { name: "domain-0501" }).closest("tr")!;
+  expect(row.getAttribute("aria-rowindex")).toBe("502");
+  const spacerCells = table.querySelectorAll<HTMLTableCellElement>('tr[aria-hidden="true"] td');
+  expect(Array.from(spacerCells, (cell) => cell.colSpan)).toEqual([4, 4]);
+});
+
+it("the tables show the new figures when the Review log changes", () => {
+  const { rerender } = render(<Statistics cards={thousand} reviews={[]} onBack={() => {}} />);
+  const review = {
+    cardId: "card-0001",
+    cardVersion: 1,
+    durationMs: 3000,
+    answeredAt: "2026-11-13T10:00:00.000Z",
+    right: true,
+  };
+
+  rerender(<Statistics cards={thousand} reviews={[review]} onBack={() => {}} />);
+
+  expect(rows("Cards")[1]).toEqual(["card-0001", "1", "100%", "11/13/2026"]);
+  expect(rows("Topic tags")[1]).toEqual(["topic-0001", "1", "1", "100%"]);
+});
+
 it("the Topic tags table scrolled to the end renders the last rows, up to topic-1000, and not the first", () => {
   renderStatistics();
 
