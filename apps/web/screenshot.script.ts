@@ -140,6 +140,59 @@ async function checkStatisticsFits(page: Page, flow: string): Promise<void> {
   }
 }
 
+// Uploads a Deck of 300 Cards, each with its own Topic tag, opens Statistics and scrolls each table that is taller than its box halfway down. Throws when a header row isn't at the top of its box, when a box renders every body row, or when no box scrolls down. jsdom does no layout, so the browser checks the sticky header and the windowing.
+async function showLongStatistics(page: Page, shot: (name: string) => Promise<void>, flow: string) {
+  const text = uiText.en;
+  const deck = JSON.parse(await readFile(exampleDeck, "utf8"));
+  const cards = Array.from({ length: 300 }, (_, i) => ({
+    ...deck.cards[0],
+    id: `long-${String(i + 1).padStart(3, "0")}`,
+    tags: { domain: ["Statistics"], topic: [`Topic ${String(i + 1).padStart(3, "0")}`] },
+  }));
+  await goTo(page, text.cards, text);
+  await page.getByLabel(text.uploadDeck, { exact: true }).setInputFiles({
+    name: "long.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify({ cards })),
+  });
+  await page.getByText(text.deckSummary(300, 0, 0), { exact: true }).waitFor();
+  await goTo(page, text.home, text);
+  await openStatistics(page, text);
+  await page.evaluate(() => {
+    for (const box of document.querySelectorAll(".table-scroll")) {
+      if (box.scrollHeight > box.clientHeight)
+        box.scrollTop = (box.scrollHeight - box.clientHeight) / 2;
+    }
+  });
+  // The scroll event renders the new rows on the next frame.
+  await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => resolve(null))));
+  await shot("statistics-long");
+  const found = await page.evaluate(() => {
+    const boxes = Array.from(document.querySelectorAll(".table-scroll"));
+    return {
+      boxes: boxes.length,
+      scrolled: boxes.filter((box) => box.scrollTop > 0).length,
+      headerOff: boxes.filter((box) => {
+        const header = box.querySelector("thead th")!.getBoundingClientRect().top;
+        return Math.abs(header - box.getBoundingClientRect().top) > 1;
+      }).length,
+      renderAll: boxes.filter((box) => {
+        const total = Number(box.querySelector("table")!.getAttribute("aria-rowcount")) - 1;
+        return box.querySelectorAll("tbody tr:not([aria-hidden])").length >= total;
+      }).length,
+    };
+  });
+  if (found.boxes === 0) throw new Error(`${flow} flow: found no tables`);
+  if (found.scrolled === 0) throw new Error(`${flow} flow: no table scrolls down`);
+  if (found.headerOff > 0) {
+    throw new Error(`${flow} flow: ${found.headerOff} header rows aren't at the top of their box`);
+  }
+  if (found.renderAll > 0) {
+    throw new Error(`${flow} flow: ${found.renderAll} tables render every row`);
+  }
+  await checkStatisticsFits(page, flow);
+}
+
 // Shows the states a plain page doesn't: disabled, hovered, keyboard-focused and rejected.
 async function showControls(page: Page, shot: (name: string) => Promise<void>): Promise<void> {
   const text = uiText.en;
@@ -683,6 +736,7 @@ const flows: Record<string, TFlow> = {
     await checkStatisticsFits(page, "statistics");
     await shot("scrolled");
   },
+  "statistics-long": (page, shot) => showLongStatistics(page, shot, "statistics-long"),
 };
 
 const [flowName, folder, widthArgument = "1280"] = process.argv.slice(2);
