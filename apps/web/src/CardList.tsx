@@ -7,9 +7,9 @@ import { LanguageContext, useText } from "./language.context";
 import { RowTags } from "./RowTags";
 
 /** In pixels, as TanStack Virtual measures; the token is in rem. */
-function rowHeightOf(): number {
+export function rowHeightOf(token: string): number {
   const root = getComputedStyle(document.documentElement);
-  return parseFloat(root.getPropertyValue("--virtual-row-height")) * parseFloat(root.fontSize);
+  return parseFloat(root.getPropertyValue(token)) * parseFloat(root.fontSize);
 }
 
 /** Windowed with TanStack Virtual: only visible rows, three on each side and the focused row are mounted. Keyed by Card ID in list order, so focus stays put while scrolling; give it a new key to scroll back to the top. */
@@ -21,7 +21,7 @@ export function CardList(props: {
   const text = useText();
   const language = useContext(LanguageContext);
   const listRef = useRef<HTMLDivElement>(null);
-  const [rowHeight] = useState(rowHeightOf);
+  const [rowHeight] = useState(() => rowHeightOf("--virtual-row-height"));
   const [focusedId, setFocusedId] = useState<string | null>(null);
   const focusedIndex = props.cards.findIndex((card) => card.id === focusedId);
   const virtualizer = useVirtualizer({
