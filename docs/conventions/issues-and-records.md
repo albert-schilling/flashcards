@@ -9,3 +9,4 @@
 - `needs-info`: the issue is missing a section or an answer; the Factory stopped on it.
 - `friction`: a papercut an agent hit but didn't fix, because it was outside the issue.
 - `pre-existing`: a problem a reviewer found in code the pull request didn't change.
+- `low-hanging-fruit`: small, clear and needs no decision; a cheap win once a person marks it `ready-for-agent`.
