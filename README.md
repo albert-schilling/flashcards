@@ -4,14 +4,14 @@ A web app to memorize Cards made from the AI modeling lessons, in English with G
 
 ## Built by the Factory
 
-The code is written by [the Factory](https://github.com/albert-schilling/skills), an agent workflow that turns one issue into one pull request and stops whenever it needs a person. A person:
+The code is written by [the Factory](https://github.com/albert-schilling/factory), an agent workflow that turns one issue into one pull request and stops whenever it needs a person. A person:
 
 1. Writes an issue from the [template](.github/ISSUE_TEMPLATE/task.md) and labels it `ready-for-agent`.
 2. Runs `/factory <issue>` in Claude Code.
 3. Reviews the Alignment Document (the plan) at the planned Stop, before any test or code is written.
 4. Reviews and merges the pull request. The Factory never merges.
 
-Each run ends with a retro that improves the harness: conventions, checks and the [harness log](docs/harness-log.md). The phases are drawn in the [skills README](https://github.com/albert-schilling/skills#how-a-run-works).
+Each run ends with a retro that improves the harness: conventions, checks and the [harness log](docs/harness-log.md). The phases are drawn in the [Factory README](https://github.com/albert-schilling/factory#how-a-run-works).
 
 ## Stack
 

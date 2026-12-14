@@ -26,7 +26,7 @@ From `scripts/session-usage.mjs`. Cost is at API prices.
 | 4     | 34 min     | $9.47  | 11         | 258           | 302        |
 | 4b    | 12 min     | $4.09  | 0          | 86            | 100        |
 
-Setup 2 cost the most because of the Stop hook, not because of the model. Its orchestrator started the phase agents in the background, though the adapter says to start them in the foreground, and ended its turn while it waited. Each turn end ran the Stop hook against the worktree, where the first-pass tests were still red. The hook passed on the whole `validate` output, about 242,000 characters, 17 times. Re-reading that context cost about $10 of the $13.56; without it the run would have cost about $3 to $4. Fix: [skills#47](https://github.com/albert-schilling/skills/issues/47).
+Setup 2 cost the most because of the Stop hook, not because of the model. Its orchestrator started the phase agents in the background, though the adapter says to start them in the foreground, and ended its turn while it waited. Each turn end ran the Stop hook against the worktree, where the first-pass tests were still red. The hook passed on the whole `validate` output, about 242,000 characters, 17 times. Re-reading that context cost about $10 of the $13.56; without it the run would have cost about $3 to $4. Fix: [factory#47](https://github.com/albert-schilling/factory/issues/47).
 
 ### Where the cost of setup 1 goes
 
@@ -94,9 +94,9 @@ The reviewers agreed on the top and the bottom, but not in between: setup 4 was 
 ## Next
 
 - Don't run the Factory with Sonnet in every phase. Keep research on Sonnet and planning on Opus: the plan is where the quality came from, for about $1.20.
-- Cut the Stop hook's output to a summary: [skills#47](https://github.com/albert-schilling/skills/issues/47).
-- Keep the reviewers fixing and committing, run another round only after a behavioural fix, and let it review only the fix commits: [skills#48](https://github.com/albert-schilling/skills/issues/48). In setup 1 that would save about $1.40 and 5 minutes.
-- Smaller tests and smaller issues: the first test pass is the most expensive agent, and all five pull requests were over 1,000 lines. A test budget in the plan: [skills#38](https://github.com/albert-schilling/skills/issues/38).
+- Cut the Stop hook's output to a summary: [factory#47](https://github.com/albert-schilling/factory/issues/47).
+- Keep the reviewers fixing and committing, run another round only after a behavioural fix, and let it review only the fix commits: [factory#48](https://github.com/albert-schilling/factory/issues/48). In setup 1 that would save about $1.40 and 5 minutes.
+- Smaller tests and smaller issues: the first test pass is the most expensive agent, and all five pull requests were over 1,000 lines. A test budget in the plan: [factory#38](https://github.com/albert-schilling/factory/issues/38).
 - Estimate, not measured: with #47 and #48, a run like setup 1 costs about $7 and takes 25 to 28 minutes.
 - To decide between the Factory and a plain agent, run a second and third issue with setups 1 and 4b only. Prefer issues small enough for one pull request.
 - Done: #124 merged; the other experiment pull requests, issue copies, branches and worktrees are closed or removed.

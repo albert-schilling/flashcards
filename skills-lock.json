@@ -20,28 +20,28 @@
       "computedHash": "b78689833404148c769077355e12dbe5ad996a158a1e21e58ddf169e439d9d8c"
     },
     "factory": {
-      "source": "albert-schilling/skills",
+      "source": "albert-schilling/factory",
       "sourceType": "github",
       "skillPath": "skills/factory/SKILL.md",
       "computedHash": "d6832c40d67b633419163f1c12332e1f7750c3437645761f9b019136506e9cef",
       "commit": "3edd737c7173fb7a0e0254eb9f32f84cab17e78b"
     },
     "factory-pull-request": {
-      "source": "albert-schilling/skills",
+      "source": "albert-schilling/factory",
       "sourceType": "github",
       "skillPath": "skills/factory-pull-request/SKILL.md",
       "computedHash": "9140a64159d3f85f67340f752913736bb9fc1de71741c0c7c42d60ab44a0497b",
       "commit": "4eff03492724499f3002a2514976f5bd5fafd808"
     },
     "factory-result": {
-      "source": "albert-schilling/skills",
+      "source": "albert-schilling/factory",
       "sourceType": "github",
       "skillPath": "skills/factory-result/SKILL.md",
       "computedHash": "7a8cd657169bc16bda0d32baa6cf9baf28a61392c7c683eafa84185e046914e0",
       "commit": "4eff03492724499f3002a2514976f5bd5fafd808"
     },
     "factory-setup": {
-      "source": "albert-schilling/skills",
+      "source": "albert-schilling/factory",
       "sourceType": "github",
       "skillPath": "skills/factory-setup/SKILL.md",
       "computedHash": "980f4e88c56ec5e179c8723c396ab7cc04bdb02d43a7dd851d1e4d6f9a386556",
