@@ -83,3 +83,7 @@ More commands are in [tooling](docs/conventions/tooling.md).
 - [Decision records](docs/adr/)
 - [Design](docs/design/README.md)
 - [First plan](HANDOFF.md)
+
+## License
+
+[MIT](LICENSE)
